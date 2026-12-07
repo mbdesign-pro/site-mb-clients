@@ -1,0 +1,129 @@
+name: Import design system v2.2
+
+on:
+  push:
+    paths:
+      - "_import/design-system-v2.2.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract design system
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="_import/design-system-v2.2.zip"
+          test -f "$ARCHIVE"
+          mkdir -p /tmp/design-system-v22
+          unzip -q "$ARCHIVE" -d /tmp/design-system-v22
+
+          cp CHANGELOG.md /tmp/CHANGELOG.scaffold.md
+          cp /tmp/design-system-v22/CHANGELOG.md /tmp/CHANGELOG.v22.md
+
+          # Copy the complete v2.2 package into the repository.
+          cp -a /tmp/design-system-v22/. .
+
+          # Preserve the scaffold history and append the source package changelog.
+          cat /tmp/CHANGELOG.scaffold.md > CHANGELOG.md
+          printf '\n\n---\n\n' >> CHANGELOG.md
+          cat /tmp/CHANGELOG.v22.md >> CHANGELOG.md
+
+          # Configure Astro Fonts API exactly as specified by v2.2.
+          cat > astro.config.mjs <<'EOF'
+          import { defineConfig, fontProviders } from "astro/config";
+          import tailwindcss from "@tailwindcss/vite";
+
+          export default defineConfig({
+            vite: { plugins: [tailwindcss()] },
+            fonts: [
+              {
+                provider: fontProviders.local(),
+                name: "Medeo Serif",
+                cssVariable: "--ff-display",
+                fallbacks: ["Georgia", "Times New Roman", "serif"],
+                options: {
+                  variants: [
+                    {
+                      src: ["./src/assets/fonts/MedeoSerif-Regular.woff2"],
+                      weight: 400,
+                      style: "normal",
+                      display: "swap"
+                    }
+                  ]
+                }
+              },
+              {
+                provider: fontProviders.fontsource(),
+                name: "Golos Text",
+                cssVariable: "--ff-text",
+                weights: ["400 500"],
+                styles: ["normal"],
+                subsets: ["cyrillic", "latin"],
+                fallbacks: ["Arial", "system-ui", "sans-serif"]
+              }
+            ]
+          });
+          EOF
+
+          cat > PROJECT_STATE.md <<'EOF'
+          # PROJECT_STATE.md
+
+          ## Проект
+          **Название:** сайт Маргариты Барило
+          **Репозиторий:** `mbdesign-pro/site-mb-clients`
+          **Назначение:** персональный сайт для привлечения клиентов на услуги графического дизайна, айдентики и дизайна наружной рекламы.
+
+          ## Стек
+          - Astro 6.x
+          - Tailwind CSS 4.x через `@tailwindcss/vite`
+          - TypeScript strict
+          - Astro components (.astro); React не используется
+          - Astro Fonts API: Medeo Serif (локальный WOFF2) и Golos Text (Fontsource)
+
+          ## Дизайн-система
+          - Перенесён исходный пакет дизайн-системы v2.2.
+          - `tokens.json` — источник значений токенов.
+          - `DESIGN-SYSTEM.md` — спецификация визуальной системы.
+          - `ANIMATIONS.md` — паспорта и контракты анимаций.
+          - `src/styles/global.css` — реализация стилей и Tailwind theme.
+          - Компоненты, скрипты, layout, данные, примеры и тесты перенесены из архива.
+          - Medeo Serif WOFF2 и лицензия находятся в `src/assets/fonts/`.
+
+          ## Текущее состояние
+          - Каркас репозитория сохранён.
+          - Конфигурация Astro Fonts API добавлена по примеру из v2.2; домен в конфигурацию не задан.
+          - Архивные примеры страниц сохранены в `examples/pages/` и не считаются утверждённым контентом сайта.
+          - `src/pages/index.astro` остаётся временной заглушкой.
+          - Исходные формулировки примеров про «айдентику и упаковку» требуют адаптации под текущие услуги; без согласования они не публикуются как основной текст сайта.
+
+          ## Проверки
+          - Перенос файлов выполняется GitHub Actions после загрузки архива.
+          - `npm install`, `npm run check`, `npm run build` и браузерные тесты после переноса ещё не выполнены.
+
+          ## Следующие действия
+          1. Проверить завершение импорта и состав файлов в GitHub.
+          2. Установить зависимости и выполнить `npm run check` и `npm run build`.
+          3. Исправить только выявленные ошибки совместимости, не меняя дизайн-систему без необходимости.
+          4. Подготовить служебную страницу /design из эталонного примера для проверки.
+          5. Согласовать содержание главной страницы под услуги и целевую аудиторию сайта.
+          EOF
+
+          rm -f "$ARCHIVE"
+          rmdir _import 2>/dev/null || true
+          rm -f .github/workflows/import-design-system.yml
+
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "Import design system v2.2"
+            git push
+          fi

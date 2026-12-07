@@ -1,0 +1,61 @@
+---
+// Первый экран главной. Контракт и поведение: DESIGN-SYSTEM.md §6.4, scripts/hero-slider.ts.
+// 3 направления × 6 слайдов. Первый слайд грузится сразу (LCP), остальные 17 — лениво.
+import Media from "../ui/Media.astro";
+import Icon from "../ui/Icon.astro";
+import type { Direction } from "../../data/sample";
+
+interface Slide { image?: ImageMetadata; alt: string }
+interface Props { directions: Direction[]; slides?: Record<string, Slide[]> }
+const { directions, slides = {} } = Astro.props;
+const PER = 6;
+const items = directions.flatMap((d, di) =>
+  Array.from({ length: PER }, (_, i) => ({ di, i, d, slide: slides[d.slug]?.[i] ?? { alt: `Проект ${i + 1} направления «${d.title}»` } })),
+);
+const config = directions.map((d) => ({ title: d.title, action: d.action, href: `/work/?direction=${d.slug}` }));
+---
+<section class="hero" data-hero aria-roledescription="карусель" aria-label="Избранные проекты">
+  <h1 class="sr-only">Маргарита Барило — айдентика и упаковка</h1>
+  <script type="application/json" data-hero-config set:html={JSON.stringify(config)} />
+
+  <div class="hero__slides">
+    {items.map(({ di, i, slide }) => (
+      <div class="slide" data-slide data-dir={di} data-idx={i} data-on={di === 0 && i === 0 ? "" : undefined} aria-hidden={di === 0 && i === 0 ? undefined : "true"}>
+        <div class="slide-bg"><Media image={slide.image} alt={slide.alt} tone={(di * PER + i) % 6} eager={di === 0 && i === 0} /></div>
+      </div>
+    ))}
+  </div>
+  <div class="scrim-hero" />
+
+  <div class="hero__text" data-hero-text data-intro style="--intro-index:1">
+    <h2 class="type-display-xl" data-hero-title>{directions[0].title}</h2>
+  </div>
+  <a class="btn btn-photo hero__action" data-hero-action data-intro style="--intro-index:3" href={config[0].href}>{directions[0].action}</a>
+
+  <button class="hero__pause glass-dark" type="button" data-hero-pause data-state="playing" aria-label="Остановить смену слайдов">
+    <Icon name="pause" class="hero__pause-pause" /><Icon name="play" class="hero__pause-play" />
+  </button>
+
+  <div class="grid-thumbs hero__thumbs" data-intro style="--intro-index:4">
+    {items.map(({ di, i, slide }) => (
+      <button type="button" class="hero__thumb" data-thumb data-dir={di} data-idx={i} hidden={di !== 0} data-on={di === 0 && i === 0 ? "" : undefined} aria-label={`Проект ${i + 1} из ${PER}`}>
+        <Media image={slide.image} alt="" tone={(di * PER + i) % 6} sizes="20vw" />
+      </button>
+    ))}
+  </div>
+</section>
+<style>
+  .hero { position: relative; height: 100dvh; min-height: 32rem; overflow: hidden; background-color: var(--palette-black); color: var(--palette-white); }
+  .hero__slides { position: absolute; inset: 0; }
+  .hero__text { position: absolute; inset: 0 var(--spacing-margin) auto; top: 44%; transform: translateY(-50%); text-align: center; transition: opacity var(--duration-base) var(--ease-in-out), transform var(--duration-base) var(--ease-in-out); }
+  .hero__text[data-swap] { opacity: 0; transform: translateY(calc(-50% + 0.75rem)); }
+  .hero__action { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--spacing-strip) + 2.25rem); transition: opacity var(--duration-base) var(--ease-in-out), background-color var(--duration-short) var(--ease-standard), color var(--duration-short) var(--ease-standard); }
+  .hero__action[data-swap] { opacity: 0; }
+  .hero__pause { position: absolute; right: var(--spacing-margin); bottom: calc(var(--spacing-strip) + 1rem); width: var(--tap-size); height: var(--tap-size); display: grid; place-items: center; }
+  .hero__pause[data-state="playing"] :global(.hero__pause-play), .hero__pause[data-state="paused"] :global(.hero__pause-pause) { display: none; }
+  .hero__pause:hover { background-color: var(--ds-accent-fill); color: var(--ds-fg-on-accent); }
+  .hero__thumbs { position: absolute; inset: auto 0 0; }
+  .hero__thumb { position: relative; display: block; padding: 0; overflow: hidden; }
+  .hero__thumb[hidden] { display: none; }
+  .hero__thumb:not([data-on])::after { content: ""; position: absolute; inset: 0; background-color: var(--ds-scrim-text); }
+</style>

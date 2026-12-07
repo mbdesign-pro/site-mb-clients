@@ -1,0 +1,30 @@
+---
+// Меню: ряд ссылок, линия, список направлений, «Все работы», контакты. См. DESIGN-SYSTEM.md §6.5.
+import type { Direction } from "../../data/sample";
+interface Props { directions: Direction[] }
+const { directions } = Astro.props;
+---
+<nav id="overlay-menu" class="overlay" data-overlay="menu" aria-label="Меню" inert>
+  <ul class="menu__top type-navigation">
+    <li data-stagger style="--n:0"><a class="nav-link" href="/services/">Услуги</a></li>
+    <li data-stagger style="--n:0"><a class="nav-link" href="/method/">Метод</a></li>
+    <li data-stagger style="--n:0"><a class="nav-link" href="/about/">Обо мне</a></li>
+    <li data-stagger style="--n:0"><a class="nav-link" href="/contacts/">Контакты</a></li>
+  </ul>
+  <ul class="menu__dirs">
+    {directions.map((d, i) => (
+      <li data-stagger style={`--n:${i + 1}`}><a class="menu__link type-heading-1" href={`/work/?direction=${d.slug}`}>{d.title}</a></li>
+    ))}
+  </ul>
+  <p data-stagger style="--n:4"><a class="menu__link menu__all type-heading-1" href="/work/">Все работы</a></p>
+  <p class="menu__contacts type-body-m" data-stagger style="--n:5"><a class="nav-link" href="https://t.me/">Телеграм</a><a class="nav-link" href="mailto:">Почта</a></p>
+</nav>
+<style>
+  .menu__top { display: flex; flex-wrap: wrap; gap: 0 1.75rem; padding-bottom: 1.25rem; border-bottom: var(--border-hairline) solid var(--ds-fg-primary); list-style: none; padding-inline: 0; margin: 0; }
+  .menu__dirs { margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .menu__link { display: inline-block; line-height: 1.6; }
+  .menu__link:hover { text-decoration: underline var(--border-underline) var(--ds-accent-fill); text-underline-offset: 0.2em; }
+  .menu__all { margin-top: 2rem; }
+  .menu__contacts { display: flex; gap: 1.25rem; margin-top: 3rem; color: var(--ds-fg-muted); }
+  :global([data-overlay][data-open]) [data-stagger] { animation: rise-in var(--duration-long) var(--ease-editorial-out) both; animation-delay: calc(var(--n, 0) * 40ms + 120ms); }
+</style>

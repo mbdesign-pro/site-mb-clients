@@ -1,0 +1,23 @@
+---
+// Карточка работы. Обложка 2:3 перетекает в герой кейса: transition:name совпадает с CaseHero.
+import Media from "../ui/Media.astro";
+import Badge from "../ui/Badge.astro";
+interface Props { slug: string; title: string; description: string; direction: string; image?: ImageMetadata; tone?: number; kind?: "realized" | "concept"; focus?: string }
+const { slug, title, description, direction, image, tone = 0, kind = "realized", focus } = Astro.props;
+---
+<a class="work" href={`/work/${slug}/`} data-direction={direction}>
+  <div class="work__cover aspect-work" transition:name={`cover-${slug}`}>
+    <Media image={image} alt={`Обложка проекта «${title}»`} tone={tone} focus={focus} sizes="(min-width: 64rem) 30vw, 45vw" />
+  </div>
+  <h3 class="work__title type-body-m uppercase tracking-caps">{title}</h3>
+  <p class="work__text type-body-m">{description}</p>
+  {kind === "concept" && <p class="work__badge"><Badge kind="concept" /></p>}
+</a>
+<style>
+  .work { display: block; text-align: center; }
+  .work[hidden] { display: none; }
+  .work__title { margin: 1.5rem 0 0; font-family: var(--font-text); letter-spacing: var(--tracking-caps); }
+  .work__text { margin-top: 0.6rem; text-wrap: balance; }
+  .work__badge { margin-top: 0.75rem; }
+  @media (hover: hover) { .work:hover .work__title { text-decoration: underline var(--border-underline) var(--ds-accent-fill); text-underline-offset: 0.3em; } }
+</style>

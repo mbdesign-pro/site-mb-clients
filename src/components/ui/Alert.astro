@@ -1,0 +1,16 @@
+---
+// Предупреждение. Цвет несёт только линия и значок; смысл всегда продублирован словами.
+// neutral — успех и справка (role="status"), error — ошибка отправки (role="alert").
+import Icon from "./Icon.astro";
+interface Props { kind?: "neutral" | "error"; title?: string }
+const { kind = "neutral", title } = Astro.props;
+---
+<div class:list={["alert", kind === "error" && "alert-error"]} role={kind === "error" ? "alert" : "status"} tabindex="-1">
+  <Icon name={kind === "error" ? "error" : "check"} class:list={["alert__icon", kind === "error" && "alert__icon--error"]} />
+  <div>{title && <p class="alert__title type-body-m">{title}</p>}<slot /></div>
+</div>
+<style>
+  .alert :global(.alert__icon) { margin-top: 0.1rem; }
+  .alert :global(.alert__icon--error) { color: var(--ds-fg-error); }
+  .alert__title { margin-bottom: 0.25rem; }
+</style>

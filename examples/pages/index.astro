@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Preloader from "../components/layout/Preloader.astro";
+import HeroSlider from "../components/blocks/HeroSlider.astro";
+import { directions } from "../data/sample";
+---
+<BaseLayout title="Маргарита Барило — айдентика и упаковка" header="photo">
+  <Preloader />
+  <HeroSlider directions={directions} />
+</BaseLayout>

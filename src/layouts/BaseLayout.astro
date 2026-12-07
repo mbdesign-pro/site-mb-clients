@@ -1,0 +1,63 @@
+---
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import { Font } from "astro:assets";
+import SiteHeader from "../components/layout/SiteHeader.astro";
+import MenuOverlay from "../components/layout/MenuOverlay.astro";
+import SearchOverlay from "../components/layout/SearchOverlay.astro";
+import { directions, works } from "../data/sample";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** photo — над фото-героем; case — прозрачная над героем кейса, затем белая; solid — всегда белая */
+  header?: "photo" | "case" | "solid";
+  /** true для служебных страниц (/design): noindex, nofollow */
+  noindex?: boolean;
+}
+const { title, description = "Айдентика и упаковка для брендов с собственным продуктом", header = "solid", noindex = false } = Astro.props;
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <Font cssVariable="--ff-display" preload />
+    <Font cssVariable="--ff-text" preload />
+    <!-- До первой отрисовки: уровень движения и пропуск заставки (иначе строки героя и заставка мигнут) -->
+    <script is:inline data-astro-rerun>
+      (function () {
+        var d = document.documentElement;
+        try { if (sessionStorage.getItem("preloader")) d.setAttribute("data-skip-preloader", ""); } catch (e) {}
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var n = navigator;
+        var weak = (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || (n.connection && n.connection.saveData);
+        d.dataset.motion = weak ? "lite" : "full";
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body data-header-mode={header}>
+    <a class="skip" href="#main">Перейти к содержанию</a>
+    <SiteHeader />
+    <MenuOverlay directions={directions} />
+    <SearchOverlay works={works} directions={directions} />
+    <main id="main" data-inert-on-overlay>
+      <slot />
+    </main>
+    <slot name="after-main" />
+    <script>
+      import "../scripts/index.ts";
+    </script>
+  </body>
+</html>
+<style is:global>
+  .skip { position: fixed; left: var(--spacing-margin); top: 0.5rem; z-index: var(--z-skip); padding: 0.75rem 1rem; background-color: var(--ds-surface-inverse); color: var(--ds-fg-inverse); border-radius: var(--radius-md); transform: translateY(-200%); }
+  .skip:focus { transform: none; }
+  /* Переходы: корень 320 мс; именованные элементы (обложка → герой кейса) 700 мс */
+  ::view-transition-group(*) { animation-duration: 700ms; animation-timing-function: var(--ease-editorial-out); }
+  ::view-transition-group(root) { animation-duration: var(--duration-base); animation-timing-function: var(--ease-in-out); }
+</style>

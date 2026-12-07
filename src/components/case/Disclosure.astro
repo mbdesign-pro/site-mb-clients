@@ -1,0 +1,16 @@
+---
+// «Читать дальше»: длинный текст свёрнут, высота анимируется через grid-template-rows 0fr → 1fr.
+// Логика — scripts/disclosure.ts. Свёрнутая область inert, чтобы скрытые ссылки не попадали в Tab.
+interface Props { id: string; labelClosed?: string; labelOpen?: string }
+const { id, labelClosed = "Читать дальше", labelOpen = "Свернуть" } = Astro.props;
+---
+<div class="disclosure">
+  <div class="disclosure__region" data-disclosure={id} id={`${id}-region`} inert><div class="disclosure__inner"><slot /></div></div>
+  <button type="button" class="link-editorial type-navigation tap-target" data-disclosure-toggle={id} aria-expanded="false" aria-controls={`${id}-region`} data-label-closed={labelClosed} data-label-open={labelOpen}>{labelClosed}</button>
+</div>
+<style>
+  .disclosure__region { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--duration-base) var(--ease-in-out); }
+  .disclosure__region[data-open] { grid-template-rows: 1fr; }
+  .disclosure__inner { overflow: hidden; }
+  .disclosure button { margin-top: 1rem; }
+</style>

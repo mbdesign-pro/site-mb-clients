@@ -1,0 +1,13 @@
+---
+// Отзыв клиента. Показывается только настоящий отзыв с разрешением автора; текст не придумывается.
+interface Props { author: string; role?: string }
+const { author, role } = Astro.props;
+---
+<figure class="testimonial">
+  <blockquote class="type-statement"><slot /></blockquote>
+  <figcaption class="type-body-m">{author}{role && `, ${role}`}</figcaption>
+</figure>
+<style>
+  .testimonial { margin: clamp(3rem, 8vw, 6rem) auto; max-width: 56rem; text-align: center; padding-inline: var(--spacing-margin); }
+  .testimonial figcaption { margin-top: 1.5rem; color: var(--ds-fg-muted); }
+</style>

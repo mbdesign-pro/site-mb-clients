@@ -1,0 +1,23 @@
+---
+// Герой кейса: фото на весь экран, название по центру. Обложка WorkCard перетекает сюда (transition:name).
+// [data-header-sentinel]: пока герой виден более чем на 25%, шапка прозрачная; иначе белая.
+import Media from "../ui/Media.astro";
+import Badge from "../ui/Badge.astro";
+interface Props { slug: string; title: string; meta: string; image?: ImageMetadata; alt: string; tone?: number; kind?: "realized" | "concept" }
+const { slug, title, meta, image, alt, tone = 0, kind = "realized" } = Astro.props;
+---
+<section class="case-hero" data-header-sentinel aria-labelledby="case-title">
+  <div class="case-hero__bg" transition:name={`cover-${slug}`}><Media image={image} alt={alt} tone={tone} eager /></div>
+  <div class="scrim-hero" />
+  <div class="case-hero__text">
+    <h1 id="case-title" class="type-display-hero" data-intro style="--intro-index:0">{title}</h1>
+    <p class="type-body-m uppercase tracking-caps" data-intro style="--intro-index:2">{meta}{kind === "concept" && <> <Badge kind="concept" /></>}</p>
+  </div>
+</section>
+<style>
+  .case-hero { position: relative; height: 100dvh; min-height: 30rem; display: grid; place-items: center; overflow: hidden; color: var(--palette-white); text-align: center; padding-inline: var(--spacing-margin); }
+  .case-hero__bg { position: absolute; inset: 0; }
+  .case-hero__text { position: relative; }
+  .case-hero__text h1 { max-width: 16ch; margin-inline: auto; }
+  .case-hero__text p { margin-top: 1.25rem; }
+</style>

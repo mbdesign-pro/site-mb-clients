@@ -1,0 +1,31 @@
+---
+// Изображение проекта. Без image показывает серую заглушку нужной пропорции: заменить на фото.
+// Скругления, рамки и тени запрещены; подложка держит место, пока грузится файл.
+import { Image } from "astro:assets";
+interface Props {
+  image?: ImageMetadata;
+  alt: string;           // не короче 10 символов (правило схемы Zod)
+  tone?: number;         // 0–5: оттенок заглушки
+  eager?: boolean;       // только для первого изображения страницы (LCP)
+  sizes?: string;
+  focus?: string;        // object-position, например "50% 40%"
+  class?: string;
+}
+const { image, alt, tone = 0, eager = false, sizes = "100vw", focus, class: className } = Astro.props;
+---
+<div class:list={["media", className]} data-tone={tone}>
+  {image
+    ? <Image src={image} alt={alt} sizes={sizes} widths={[480, 768, 1200, 1600, 2400]} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : "auto"} decoding="async" style={focus ? `object-position:${focus}` : undefined} />
+    : <div class="media__ph" role="img" aria-label={alt} />}
+</div>
+<style>
+  .media { position: relative; width: 100%; height: 100%; overflow: hidden; background-color: var(--ds-surface-sunken); }
+  .media :global(img), .media__ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .media__ph { background: linear-gradient(160deg, var(--from), var(--to)); }
+  .media[data-tone="0"] { --from: var(--palette-neutral-700); --to: var(--palette-neutral-500); }
+  .media[data-tone="1"] { --from: var(--palette-neutral-600); --to: var(--palette-neutral-800); }
+  .media[data-tone="2"] { --from: var(--palette-neutral-800); --to: var(--palette-neutral-600); }
+  .media[data-tone="3"] { --from: var(--palette-neutral-500); --to: var(--palette-neutral-700); }
+  .media[data-tone="4"] { --from: var(--palette-neutral-700); --to: var(--palette-neutral-800); }
+  .media[data-tone="5"] { --from: var(--palette-neutral-600); --to: var(--palette-neutral-500); }
+</style>

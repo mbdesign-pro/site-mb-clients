@@ -1,0 +1,32 @@
+---
+// Подвал на ink-секции: призыв, 4 колонки, часы города (по желанию), юридические ссылки.
+import Button from "../ui/Button.astro";
+import type { Direction } from "../../data/sample";
+interface Props { directions: Direction[]; clock?: { city: string; timeZone: string } }
+const { directions, clock } = Astro.props;
+---
+<footer class="footer section-rhythm" data-section="ink" data-inert-on-overlay aria-labelledby="footer-title">
+  <div class="container-wide">
+    <h2 id="footer-title" class="type-display-l footer__cta">Расскажите о продукте — предложу формат работы</h2>
+    <Button href="/contacts/#form">Обсудить задачу</Button>
+    <div class="footer__cols type-body-m">
+      <div><p class="type-overline">Направления</p><ul>{directions.map((d) => <li><a class="nav-link" href={`/work/?direction=${d.slug}`}>{d.title}</a></li>)}</ul></div>
+      <div><p class="type-overline">Услуги</p><ul><li><a class="nav-link" href="/audit/">Аудит упаковки</a></li><li><a class="nav-link" href="/services/">Все услуги</a></li></ul></div>
+      <div><p class="type-overline">Навигация</p><ul><li><a class="nav-link" href="/work/">Все работы</a></li><li><a class="nav-link" href="/method/">Метод</a></li><li><a class="nav-link" href="/about/">Обо мне</a></li></ul></div>
+      <div><p class="type-overline">Контакты</p><ul><li><a class="nav-link" href="https://t.me/">Телеграм</a></li><li><a class="nav-link" href="mailto:">Почта</a></li></ul></div>
+    </div>
+    <div class="footer__bottom type-body-s">
+      {clock && <p><span>{clock.city}</span> <time class="type-numeral" data-clock data-tz={clock.timeZone} aria-hidden="true"></time></p>}
+      <p><a class="nav-link" href="/privacy/">Политика обработки данных</a> <a class="nav-link" href="/cookies/">Настройки cookie</a></p>
+    </div>
+  </div>
+</footer>
+<style>
+  .footer__cta { max-width: 18ch; margin-bottom: 2rem; }
+  .footer__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem var(--spacing-gutter); margin-top: 4rem; }
+  .footer__cols ul { list-style: none; padding: 0; margin: 0.75rem 0 0; }
+  .footer__cols p { color: var(--ds-fg-muted); }
+  .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 4rem; padding-top: 1.5rem; border-top: var(--border-hairline) solid var(--ds-rule-hairline); color: var(--ds-fg-muted); }
+  .footer__bottom a { margin-right: 1rem; }
+  @media (width >= 64rem) { .footer__cols { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

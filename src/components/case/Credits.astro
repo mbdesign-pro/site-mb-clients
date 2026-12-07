@@ -1,0 +1,13 @@
+---
+// Участники проекта: пары «роль — имя».
+interface Props { items: { role: string; name: string }[] }
+const { items } = Astro.props;
+---
+<dl class="credits type-body-m">
+  {items.map((i) => <div><dt>{i.role}</dt><dd>{i.name}</dd></div>)}
+</dl>
+<style>
+  .credits { display: grid; gap: 0.75rem 2rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: 0; }
+  .credits dt { color: var(--ds-fg-muted); font-size: var(--text-caption); }
+  .credits dd { margin: 0; }
+</style>

@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteFooter from "../../components/layout/SiteFooter.astro";
+import CaseHero from "../../components/case/CaseHero.astro";
+import CaseSection from "../../components/case/CaseSection.astro";
+import Figure from "../../components/case/Figure.astro";
+import Disclosure from "../../components/case/Disclosure.astro";
+import Credits from "../../components/case/Credits.astro";
+import NextCase from "../../components/case/NextCase.astro";
+import { directions, works } from "../../data/sample";
+
+export function getStaticPaths() {
+  return works.map((w, i) => ({ params: { slug: w.slug }, props: { work: w, next: works[(i + 1) % works.length] } }));
+}
+const { work, next } = Astro.props;
+const dir = directions.find((d) => d.slug === work.direction)!;
+const sections = [
+  ["context", "Контекст", "Кто клиент, где продаётся продукт и что происходит в категории."],
+  ["task", "Задача", "Что нужно было решить и по какому признаку проверяли решение."],
+  ["result", "Результат", "Проект в работе: результат появится после запуска."],
+] as const;
+---
+<BaseLayout title={`${work.title} — Маргарита Барило`} header="case">
+  <CaseHero slug={work.slug} title={`${work.title}: упаковка линейки`} meta={`${dir.title} · 2026`} alt={`Главное изображение проекта «${work.title}»`} tone={work.tone} kind={work.kind} />
+  <div class="container-wide case-body">
+    <p class="type-lead">Одна фраза о задаче и результате: что было сделано и для кого.</p>
+    <Disclosure id="read-deeper"><p class="type-body-l">Здесь развёрнутый текст проекта: идея, решение, итог.</p></Disclosure>
+    <Credits items={[{ role: "Клиент", name: "Название клиента" }, { role: "Направление", name: dir.title }, { role: "Год", name: "2026" }]} />
+    {sections.map(([id, title, text]) => (
+      <CaseSection id={id} title={title}>
+        <p slot="text">{text}</p>
+        {id !== "result" && <><Figure alt={`Изображение раздела «${title}», пример`} ratio="pack" fit="contain" tone={work.tone} caption="01 — Лицевая панель, масштаб 1:1" /><Figure alt={`Второе изображение раздела «${title}», пример`} ratio="pack" fit="contain" tone={(work.tone + 1) % 6} /></>}
+      </CaseSection>
+    ))}
+  </div>
+  <NextCase title={next.title} href={`/work/${next.slug}/`} />
+  <SiteFooter slot="after-main" directions={directions} clock={{ city: "Барнаул", timeZone: "Asia/Barnaul" }} />
+</BaseLayout>
+<style>
+  .case-body { padding-block: clamp(2rem, 6vw, 5rem) 0; display: grid; gap: 1.5rem; }
+  .case-body :global(.type-lead) { max-width: var(--container-measure); }
+</style>

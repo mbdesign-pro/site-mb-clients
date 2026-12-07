@@ -1,0 +1,10 @@
+---
+// Метка честности: «Концепт» — неосуществлённый проект, «Визуализация» — полка или сцена, собранная нейросетью.
+interface Props { kind: "concept" | "visualization" | "new" }
+const { kind } = Astro.props;
+const text = { concept: "Концепт", visualization: "Визуализация", new: "Новое" }[kind];
+---
+<span class="badge type-overline">{kind === "new" && <span class="badge__dot" aria-hidden="true" />}{text}</span>
+<style>
+  .badge__dot { display: inline-block; width: 6px; height: 6px; margin-right: 0.4em; border-radius: var(--radius-pill); background-color: var(--ds-accent-fill); vertical-align: 0.1em; }
+</style>

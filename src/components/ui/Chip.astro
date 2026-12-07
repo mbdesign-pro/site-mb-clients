@@ -1,0 +1,6 @@
+---
+// Плашка-ссылка: направление, тег.
+interface Props { href: string; class?: string }
+const { href, class: className } = Astro.props;
+---
+<a href={href} class:list={["chip", className]}><slot /></a>

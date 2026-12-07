@@ -1,0 +1,26 @@
+---
+// Заставка главной. Скрипт preloader.ts через --duration-intro ставит data-out, ещё через 700 мс удаляет блок.
+// Повторно в одной сессии не показывается: <html data-skip-preloader> ставит инлайн-скрипт в <head>.
+---
+<div class="preloader" data-preloader aria-hidden="true">
+  <div>
+    <p class="preloader__mark type-display-hero uppercase">Маргарита<br />Барило</p>
+    <p class="preloader__sub type-body-m">Айдентика и упаковка</p>
+  </div>
+  <div class="preloader__glow preloader-glow" />
+</div>
+<style>
+  .preloader {
+    position: fixed; inset: 0; z-index: var(--z-preloader);
+    display: grid; place-items: center; text-align: center; overflow: hidden;
+    background-color: var(--ds-surface-page); color: var(--ds-fg-primary);
+    transition: opacity 700ms var(--ease-in-out), transform 700ms var(--ease-in-out);
+  }
+  .preloader[data-out] { opacity: 0; transform: translateY(-2rem); pointer-events: none; }
+  .preloader__sub { margin-top: 1.5rem; }
+  .preloader__glow { position: absolute; inset: auto 0 0; height: 38%; }
+  :global(html[data-skip-preloader]) .preloader { display: none; }
+  :global(html[data-motion="full"]) .preloader__mark { animation: rise-in 900ms var(--ease-editorial-out) 200ms both; }
+  :global(html[data-motion="full"]) .preloader__sub { animation: rise-in 900ms var(--ease-editorial-out) 600ms both; }
+  :global(html[data-motion="full"]) .preloader__glow { animation: glow-rise 1900ms var(--ease-in-out) both; }
+</style>

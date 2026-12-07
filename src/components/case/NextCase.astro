@@ -1,0 +1,17 @@
+---
+// Конец кейса на ink-секции: название следующего проекта и один призыв.
+import Button from "../ui/Button.astro";
+interface Props { title: string; href: string }
+const { title, href } = Astro.props;
+---
+<section class="next section-rhythm" data-section="ink" aria-labelledby="next-title">
+  <p class="type-overline">Следующий кейс</p>
+  <h2 id="next-title" class="type-display-l"><a href={href}>{title}</a></h2>
+  <Button href="/contacts/#form">Получить оценку проекта</Button>
+</section>
+<style>
+  .next { text-align: center; padding-inline: var(--spacing-margin); }
+  .next p { color: var(--ds-fg-muted); }
+  .next h2 { max-width: 16ch; margin: 1rem auto 2rem; }
+  .next h2 a:hover { text-decoration: underline var(--border-underline) var(--ds-accent-fill); text-underline-offset: 0.2em; }
+</style>

@@ -1,0 +1,32 @@
+---
+// Фиксированная шапка: поиск слева, знак по центру, меню справа. Режим задаёт <body data-header-mode="photo|case|solid">.
+// Закрепляется через transition:persist в BaseLayout; состояние обновляет scripts/header.ts на каждой странице.
+import Icon from "../ui/Icon.astro";
+---
+<header class="header" data-header>
+  <button class="header__btn" type="button" data-overlay-toggle="search" aria-expanded="false" aria-controls="overlay-search" aria-label="Поиск" data-label="Поиск" data-label-active="Закрыть поиск">
+    <Icon name="search" class="header__open" /><Icon name="close" class="header__close" />
+  </button>
+  <a class="header__mark type-wordmark uppercase" href="/" aria-label="Маргарита Барило, на главную">Маргарита<br />Барило</a>
+  <button class="header__btn header__btn--end" type="button" data-overlay-toggle="menu" aria-expanded="false" aria-controls="overlay-menu" aria-label="Меню" data-label="Меню" data-label-active="Закрыть меню">
+    <Icon name="menu" class="header__open" /><Icon name="close" class="header__close" />
+  </button>
+</header>
+<style>
+  .header {
+    position: fixed; inset: 0 0 auto; z-index: var(--z-header);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    height: calc(var(--spacing-header) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) var(--spacing-margin) 0;
+    color: var(--palette-white); background-color: transparent;
+    transition: color var(--duration-base) var(--ease-in-out), background-color var(--duration-base) var(--ease-in-out);
+  }
+  .header[data-solid], .header[data-overlay-open] { color: var(--ds-fg-primary); background-color: var(--ds-surface-page); }
+  .header__btn { width: var(--tap-size); height: var(--tap-size); display: grid; place-items: center; margin-left: calc((var(--tap-size) - 1.5rem) / -2); }
+  .header__btn--end { justify-self: end; margin-left: 0; margin-right: calc((var(--tap-size) - 1.5rem) / -2); }
+  .header__mark { text-align: center; transition: opacity var(--duration-base) var(--ease-standard); }
+  .header:not([data-solid]):not([data-overlay-open]) .header__mark { opacity: 0; pointer-events: none; }
+  /* значки приходят из компонента Icon: классы на них стилизуются только через :global() */
+  .header__btn :global(.header__close), .header__btn[aria-expanded="true"] :global(.header__open) { display: none; }
+  .header__btn[aria-expanded="true"] :global(.header__close) { display: block; }
+</style>

@@ -1,0 +1,20 @@
+---
+// Кнопка или ссылка-кнопка. Одна variant="primary" на экран. Стрелок «→» нет.
+interface Props {
+  href?: string;                                                    // есть href → <a>, нет → <button>
+  variant?: "primary" | "accent" | "secondary" | "ghost" | "photo";
+  size?: "sm" | "md" | "lg";
+  type?: "button" | "submit";
+  loading?: boolean;                                                // «Отправляю…», aria-busy, нажатия блокируются
+  disabled?: boolean;
+  class?: string;
+}
+const { href, variant = "primary", size = "md", type = "button", loading = false, disabled = false, class: className, ...rest } = Astro.props;
+// Имена утилит написаны целиком: Tailwind не находит классы, собранные из частей (`btn-${variant}`)
+const variantClass = { primary: "btn-primary", accent: "btn-accent", secondary: "btn-secondary", ghost: "btn-ghost", photo: "btn-photo" } as const;
+const sizeClass = { sm: "btn-sm", md: "", lg: "btn-lg" } as const;
+const cls = ["btn", variantClass[variant], sizeClass[size], className];
+---
+{href && !disabled
+  ? <a href={href} class:list={cls} {...rest}><slot /></a>
+  : <button type={type} class:list={cls} disabled={disabled} aria-busy={loading ? "true" : undefined} {...rest}>{loading ? "Отправляю…" : <slot />}</button>}

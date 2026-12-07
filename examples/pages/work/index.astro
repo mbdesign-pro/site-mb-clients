@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkGrid from "../../components/blocks/WorkGrid.astro";
+import FilterPanel from "../../components/blocks/FilterPanel.astro";
+import { directions, works } from "../../data/sample";
+---
+<BaseLayout title="Все работы — Маргарита Барило" header="solid">
+  <h1 class="sr-only">Все работы</h1>
+  <div class="work-page">
+    <WorkGrid works={works} />
+  </div>
+  <FilterPanel directions={directions} />
+</BaseLayout>
+<style>
+  .work-page { padding: calc(var(--spacing-header) + env(safe-area-inset-top, 0px) + 2rem) 0 9rem; }
+</style>

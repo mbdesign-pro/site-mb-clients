@@ -1,5 +1,3 @@
-import { noop } from "./motion";
-
 /**
  * «Читать дальше» и «+ ещё». Контракт:
  *  кнопка:  [data-disclosure-toggle="<id>"] aria-expanded, data-label-open, data-label-closed

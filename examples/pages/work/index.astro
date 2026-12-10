@@ -2,7 +2,9 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import WorkGrid from "../../components/blocks/WorkGrid.astro";
 import FilterPanel from "../../components/blocks/FilterPanel.astro";
-import { directions, works } from "../../data/sample";
+import { getDirections, getWorks } from "../../lib/site-data";
+const directions = getDirections();
+const works = await getWorks();
 ---
 <BaseLayout title="Все работы — Маргарита Барило" header="solid">
   <h1 class="sr-only">Все работы</h1>

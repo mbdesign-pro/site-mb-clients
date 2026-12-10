@@ -1,6 +1,5 @@
 import { motionLevel, tokenMs, noop } from "./motion";
 
-const OUT_MS = 700; // совпадает с transition заставки в Preloader.astro
 
 /**
  * Заставка показывается один раз за сессию. Перед ней ставится data-ready на <html>:
@@ -35,7 +34,8 @@ export function initPreloader(): () => void {
     return noop;
   }
   const show = tokenMs("--duration-intro", 2500);
+  const out = tokenMs("--duration-handoff", 700); // длительность transition заставки в Preloader.astro
   const t1 = window.setTimeout(() => el.setAttribute("data-out", ""), show);
-  const t2 = window.setTimeout(finish, show + OUT_MS);
+  const t2 = window.setTimeout(finish, show + out);
   return () => { clearTimeout(t1); clearTimeout(t2); };
 }

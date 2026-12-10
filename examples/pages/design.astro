@@ -11,7 +11,8 @@ import Disclosure from "../components/case/Disclosure.astro";
 import Credits from "../components/case/Credits.astro";
 import Testimonial from "../components/case/Testimonial.astro";
 import Figure from "../components/case/Figure.astro";
-const types = ["display-hero", "display-xl", "display-l", "statement", "heading-1", "heading-2", "heading-3", "lead", "body-l", "body-m", "body-s", "caption", "overline", "button", "input", "navigation", "numeral"];
+// Имена утилит целиком: Tailwind находит классы только по готовым строкам
+const types = ["type-display-hero", "type-display-xl", "type-display-l", "type-statement", "type-heading-1", "type-heading-2", "type-heading-3", "type-wordmark", "type-lead", "type-body-l", "type-body-m", "type-body-s", "type-caption", "type-overline", "type-button", "type-input", "type-navigation", "type-numeral"];
 const variants = ["primary", "accent", "secondary", "ghost"] as const;
 const sizes = ["sm", "md", "lg"] as const;
 ---
@@ -20,7 +21,7 @@ const sizes = ["sm", "md", "lg"] as const;
     <h1 class="type-display-l">Дизайн-система</h1>
 
     <section aria-labelledby="ds-type"><h2 id="ds-type" class="type-heading-1">Типографика</h2>
-      {types.map((t) => <p class={`type-${t}`}>{t} — Айдентика и упаковка 15 000 ₽</p>)}
+      {types.map((t) => <p class={t}>{t} — Айдентика и упаковка 15 000 ₽</p>)}
     </section>
 
     <section aria-labelledby="ds-btn"><h2 id="ds-btn" class="type-heading-1">Кнопки</h2>
@@ -51,6 +52,10 @@ const sizes = ["sm", "md", "lg"] as const;
       <Alert kind="error" title="Не получилось отправить">Напишите напрямую: почта · Телеграм.</Alert>
       <div class="row"><Badge kind="concept" /><Badge kind="visualization" /><Badge kind="new" /><Chip href="/work/">Упаковка</Chip><Chip href="/work/">Цифровая витрина</Chip></div>
       <div class="row">{["search", "menu", "close", "chevron-down", "chevron-up", "pause", "play", "plus", "check", "error"].map((n) => <Icon name={n as never} title={n} />)}</div>
+    </section>
+
+    <section aria-labelledby="ds-reveal"><h2 id="ds-reveal" class="type-heading-1">Появление при прокрутке</h2>
+      <p class="type-statement" data-reveal id="reveal-sample">Начинаю с задачи продукта, проверяю решение на упаковке и передаю ясные макеты для типографии.</p>
     </section>
 
     <section aria-labelledby="ds-case"><h2 id="ds-case" class="type-heading-1">Блоки кейса</h2>

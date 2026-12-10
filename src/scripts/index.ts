@@ -9,6 +9,7 @@ import { initFilter } from "./filter";
 import { initSearch } from "./search";
 import { initDisclosure } from "./disclosure";
 import { initClock } from "./clock";
+import { initReveal } from "./reveal";
 
 let cleanups: Array<() => void> = [];
 
@@ -17,7 +18,7 @@ document.addEventListener("astro:after-swap", () => { applyMotionLevel(); applyP
 document.addEventListener("astro:page-load", () => {
   applyMotionLevel();
   // Порядок важен: заставка ставит data-ready, оверлеи — до слайдера (он слушает overlay:change)
-  cleanups.push(initPreloader(), initOverlays(), initHeader(), initHero(), initFilter(), initSearch(), initDisclosure(), initClock());
+  cleanups.push(initPreloader(), initOverlays(), initHeader(), initHero(), initFilter(), initSearch(), initDisclosure(), initClock(), initReveal());
 });
 
 document.addEventListener("astro:before-swap", () => {

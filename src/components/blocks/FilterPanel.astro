@@ -1,17 +1,19 @@
 ---
 // Плавающий «Фильтр»: кнопка с градиентом внизу окна → панель. Контракт: scripts/filter.ts.
 import Icon from "../ui/Icon.astro";
-import type { Direction } from "../../data/sample";
+import type { Direction } from "../../data/types";
 interface Props { directions: Direction[]; services?: string[] }
 const { directions, services = ["Аудит упаковки", "Разработка упаковки", "Айдентика"] } = Astro.props;
 ---
 <div class="filter" data-filter>
   <div class="filter__panel mesh-filter" id="filter-panel" data-filter-panel role="dialog" aria-label="Фильтр работ" inert>
+    <div class="filter__scroll">
     <p class="type-body-m filter__label">Направления</p>
     <button type="button" class="filter__item type-navigation" data-filter-value="all" aria-pressed="true">Все</button>
     {directions.map((d) => <button type="button" class="filter__item type-navigation" data-filter-value={d.slug} aria-pressed="false">{d.title}</button>)}
     <p class="type-body-m filter__label">Услуги</p>
     {services.map((s) => <p class="filter__service type-body-m">{s}</p>)}
+    </div>
     <button type="button" class="filter__close type-navigation" data-filter-close>Фильтр <Icon name="chevron-up" class="filter__chevron" /></button>
   </div>
   <button type="button" class="filter__toggle mesh-filter type-navigation" data-filter-toggle aria-expanded="false" aria-controls="filter-panel">Фильтр <Icon name="chevron-down" class="filter__chevron" /></button>
@@ -22,16 +24,24 @@ const { directions, services = ["Аудит упаковки", "Разработ
   .filter[data-open] .filter__toggle { visibility: hidden; }
   .filter__panel {
     position: absolute; left: 50%; bottom: 0;
-    width: min(20.5rem, 82vw); max-height: 72dvh; overflow: auto; padding: 2.25rem 1rem 4.5rem; text-align: center;
+    display: flex; flex-direction: column;
+    width: min(20.5rem, 82vw); max-height: 72dvh; overflow: hidden; text-align: center;
     visibility: hidden; opacity: 0; transform: translateX(-50%) scale(0.92); transform-origin: 50% 100%;
     transition: opacity var(--duration-base) var(--ease-in-out), transform var(--duration-base) var(--ease-in-out), visibility 0s var(--duration-base);
   }
   .filter[data-open] .filter__panel { visibility: visible; opacity: 1; transform: translateX(-50%); transition-delay: 0s; }
+  /* Прокручивается только список; пункты плавно гаснут у верхнего и нижнего края, полоса прокрутки тонкая */
+  .filter__scroll {
+    flex: 1 1 auto; min-height: 0; overflow: auto; padding: 2.25rem 1rem 0.75rem;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--palette-black) 35%, transparent) transparent;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, var(--palette-black) 1.5rem, var(--palette-black) calc(100% - 1.5rem), transparent);
+    mask-image: linear-gradient(to bottom, transparent, var(--palette-black) 1.5rem, var(--palette-black) calc(100% - 1.5rem), transparent);
+  }
   .filter__label { margin: 1.25rem 0 0.25rem; color: var(--palette-black); }
   .filter__label:first-child { margin-top: 0; }
   .filter__item { display: block; width: 100%; min-height: var(--tap-size); }
   .filter__item[aria-pressed="true"] { text-decoration: underline var(--border-strong) var(--palette-black); text-underline-offset: 0.3em; }
   .filter__service { min-height: var(--tap-size); display: grid; place-items: center; }
-  .filter__close { position: absolute; inset: auto 0 1rem; margin: auto; width: max-content; display: flex; align-items: center; gap: 0.5rem; min-height: var(--tap-size); }
+  .filter__close { flex: none; margin: 0 auto 1rem; width: max-content; display: flex; align-items: center; gap: 0.5rem; min-height: var(--tap-size); }
   .filter :global(.filter__chevron) { width: 1rem; height: 1rem; }
 </style>

@@ -5,7 +5,7 @@ import { Font } from "astro:assets";
 import SiteHeader from "../components/layout/SiteHeader.astro";
 import MenuOverlay from "../components/layout/MenuOverlay.astro";
 import SearchOverlay from "../components/layout/SearchOverlay.astro";
-import { directions, works } from "../data/sample";
+import { getDirections, getWorks } from "../lib/site-data";
 
 interface Props {
   title: string;
@@ -16,6 +16,8 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description = "Айдентика и упаковка для брендов с собственным продуктом", header = "solid", noindex = false } = Astro.props;
+const directions = getDirections();
+const works = await getWorks();
 ---
 <!doctype html>
 <html lang="ru">
@@ -25,13 +27,22 @@ const { title, description = "Айдентика и упаковка для бр
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <!-- Предзагрузка: Medeo Serif и Golos Text Regular (первый экран). Golos Medium грузится по требованию -->
     <Font cssVariable="--ff-display" preload />
-    <Font cssVariable="--ff-text" preload />
+    <Font cssVariable="--ff-text" preload={[{ weight: "400" }]} />
     <!-- До первой отрисовки: уровень движения и пропуск заставки (иначе строки героя и заставка мигнут) -->
     <script is:inline data-astro-rerun>
       (function () {
         var d = document.documentElement;
         try { if (sessionStorage.getItem("preloader")) d.setAttribute("data-skip-preloader", ""); } catch (e) {}
+        // Страховка: если модуль скриптов не загрузился, через 4,5 с (заставка 2,5 с + выход 0,7 с + запас)
+        // снять заставку и показать первый экран. В обычной работе data-ready к этому времени уже стоит.
+        setTimeout(function () {
+          if (d.hasAttribute("data-ready")) return;
+          d.setAttribute("data-ready", "");
+          var p = document.querySelector("body [data-preloader]");
+          if (p) p.remove();
+        }, 4500);
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         var n = navigator;
         var weak = (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || (n.connection && n.connection.saveData);
@@ -42,7 +53,7 @@ const { title, description = "Айдентика и упаковка для бр
   </head>
   <body data-header-mode={header}>
     <a class="skip" href="#main">Перейти к содержанию</a>
-    <SiteHeader />
+    <SiteHeader transition:persist />
     <MenuOverlay directions={directions} />
     <SearchOverlay works={works} directions={directions} />
     <main id="main" data-inert-on-overlay>
@@ -57,7 +68,5 @@ const { title, description = "Айдентика и упаковка для бр
 <style is:global>
   .skip { position: fixed; left: var(--spacing-margin); top: 0.5rem; z-index: var(--z-skip); padding: 0.75rem 1rem; background-color: var(--ds-surface-inverse); color: var(--ds-fg-inverse); border-radius: var(--radius-md); transform: translateY(-200%); }
   .skip:focus { transform: none; }
-  /* Переходы: корень 320 мс; именованные элементы (обложка → герой кейса) 700 мс */
-  ::view-transition-group(*) { animation-duration: 700ms; animation-timing-function: var(--ease-editorial-out); }
-  ::view-transition-group(root) { animation-duration: var(--duration-base); animation-timing-function: var(--ease-in-out); }
+  /* Длительности переходов между страницами — в global.css (раздел 10) */
 </style>

@@ -1,12 +1,14 @@
 ---
 // Сетка работ: 2 колонки, от lg — 3. Фильтр скрывает карточки атрибутом hidden (scripts/filter.ts).
 import WorkCard from "./WorkCard.astro";
-import type { Work } from "../../data/sample";
+import type { Work } from "../../data/types";
 interface Props { works: Work[] }
 const { works } = Astro.props;
 ---
 <div class="grid-work" data-work-list>
-  {works.map((w) => <WorkCard {...w} />)}
+  {works.map((w) => (
+    <WorkCard slug={w.slug} title={w.title} description={w.description} direction={w.direction} image={w.cover} focus={w.focus} tone={w.tone} kind={w.kind} />
+  ))}
 </div>
 <style>
   .grid-work { max-width: var(--container-wide); margin-inline: auto; }

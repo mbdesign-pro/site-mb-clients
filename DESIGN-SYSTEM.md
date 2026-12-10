@@ -1,23 +1,42 @@
 # Маргарита Барило — дизайн-система сайта
 
-Версия 2.2 · декабрь 2026 · заголовки Medeo Serif Regular · текст Golos Text Regular · палитра без изменений: белый, чёрный, акцент `#3a84f1`
+Версия 2.2.3 · декабрь 2026 · заголовки Medeo Serif Regular · текст Golos Text Regular · палитра без изменений: белый, чёрный, акцент `#3a84f1`
 
-Состав пакета (пути относительно корня репозитория `barilo_site`, пакет кладётся поверх существующих файлов):
+Состав пакета (пути относительно корня репозитория `barilo-site`, пакет кладётся поверх существующих файлов):
 
 | Файл | Назначение |
 |---|---|
-| `tokens.json` | Источник правды. DTCG 2025.10: примитивы → семантика (режимы light / ink) → компоненты. 168 алиасов, висячих ссылок нет |
+| `tokens.json` | Источник правды. DTCG 2025.10: примитивы → семантика (режимы light / ink) → компоненты. 173 ссылки между токенами, битых нет |
 | `src/styles/global.css` | Tailwind v4: `@theme`, режимы, варианты, составные утилиты. Собирается Tailwind 4.3.5 без ошибок и предупреждений |
-| `src/assets/fonts/MedeoSerif-Regular.woff2` + `MedeoSerif-LICENSE.txt` | Файл заголовочного шрифта (OFL 1.1) и лицензия. Golos Text подключается через Fontsource, файл не нужен |
-| `src/components`, `src/scripts`, `src/layouts`, `src/data` | Реализация компонентов и анимаций на Astro (§11). Проверена сборкой и сценарием в браузере |
+| `src/assets/fonts/` | Medeo Serif Regular (54 КБ), Golos Text Regular и Medium (по 15 КБ: кириллица, латиница, знаки «» — № ₽) и лицензии OFL 1.1. Сборке не нужен доступ к внешним сервисам |
+| `src/components`, `src/scripts`, `src/layouts` | Реализация компонентов и анимаций на Astro (§11). Проверена сборкой и сценарием в браузере |
+| `src/data`, `src/lib/site-data.ts` | Направления (единственный источник), контакты, типы, заглушки работ и единая точка данных для макета и страниц (§11) |
 | `examples/pages` | Эталонные страницы: главная, список работ, кейс, `/design`. Копируются в `src/pages`, если своих страниц ещё нет |
 | `ANIMATIONS.md` | Паспорта анимаций, конечные автоматы, контракты разметки, список известных ошибок. Читать перед любой работой с движением |
-| `tests/behavior.e2e.py`, `astro.fonts.example.mjs` | Сценарий проверки поведения; пример блока `fonts` для `astro.config.mjs` |
+| `tests/behavior.e2e.py`, `astro.fonts.example.mjs` | Сценарий проверки поведения (59 проверок, включая доступность через axe-core); пример блока `fonts` для `astro.config.mjs` |
 | `DESIGN-SYSTEM.md` | Этот документ |
-| `CHANGELOG.md` | Что изменилось относительно v2.0 и как перенести пакет |
-| `.clinerules/design-system.md` | Правила для Cline в VS Code |
+| `CHANGELOG.md` | Что изменилось от версии к версии и как перенести пакет |
+| `.clinerules/design-system.md` | Общие правила для обоих ИИ-агентов — единственный источник. Cline читает его сам, Claude Code — через импорт из `CLAUDE.md` (§10) |
+| `.clinerules/cline.md` | Правила только для Cline |
+| `CLAUDE.md` | Правила только для Claude Code и импорт общих правил |
+| `.claude/settings.json` | Разрешения Claude Code и хук автопроверки после правок |
+| `.claude/skills/` | Общие навыки обоих агентов: `/ds-check`, `/ds-component`, `/ds-token` |
+| `tools/ds-lint.mjs` | Проверка правил дизайн-системы и совпадения `tokens.json` с `global.css`. Node, без зависимостей, работает в Windows, macOS и Linux |
 
-Как читать токены в коде: утилиты Tailwind (`bg-surface-page`, `text-fg-muted`, `type-heading-2`) — в разметке; `var(--ds-…)` и `var(--duration-…)` — в `<style>` компонентов и в GSAP. Любой hex, px или произвольное значение `[…]` в `src/components` и `src/pages` — ошибка ревью. Значения в `global.css` и `tokens.json` совпадают; меняя токен, правьте оба файла.
+Как читать токены в коде: утилиты Tailwind (`bg-surface-page`, `text-fg-muted`, `type-heading-2`) — в разметке; `var(--ds-…)` и `var(--duration-…)` — в `<style>` компонентов и в скриптах. Значения в `global.css` и `tokens.json` совпадают; меняя токен, правьте оба файла.
+
+Что можно и чего нельзя в `src/components`, `src/layouts`, `src/pages`:
+
+| Значение | Правило |
+|---|---|
+| Цвет | Только токены. Hex, `rgb()`, названия цветов — ошибка |
+| Шрифт, кегль, интерлиньяж, трекинг | Только утилиты `type-*` или `var(--text-…)`, `var(--font-…)` |
+| Отступы ритма (поля страницы, межколонник, разделы, шапка) | Только `var(--spacing-…)` и утилиты `px-margin`, `gap-gutter`, `py-section`, `h-header` |
+| Длительность, задержка, кривая | Только `var(--duration-…)`, `var(--stagger-…)`, `var(--ease-…)`. Числа с `ms` и `s` — ошибка (ноль `0s` допустим) |
+| z-index, радиусы, толщина линий, размытие | Только токены |
+| Геометрия компонента (ширина панели, отступ внутри блока, размер значка) | В `<style>` компонента допускается `rem` |
+| `px` | Запрещены. Исключения: `0px` как запасное значение в `env()` и атрибут `sizes` у изображений |
+| Произвольные значения Tailwind `[…]`, `style="…"` с px или # | Запрещены |
 
 ---
 
@@ -105,7 +124,19 @@ component   конкретный компонент  component.button.primary.bg
 
 Расчёт для самого светлого кадра (чисто белое фото): заголовок белый на `#868686` — **3.64:1** (крупный текст, порог 3:1); кнопка на `#505050` — **8.06:1**; иконки шапки на `#6b6b6b` — **5.33:1**. Правило приёмки героя: заголовок ≥ 3:1, кнопка и иконки ≥ 4.5:1 на самом светлом кадре набора.
 
-Готовые утилиты: `scrim-hero`, `glass-dark`, `btn-photo`, `mesh-filter`. Цвета градиента `mesh-filter` (`palette-decor-mesh-1…5`) — из артефакта, только для панели фильтра, как цвет интерфейса не используются.
+Готовые утилиты: `scrim-hero`, `glass-dark`, `btn-photo`, `mesh-filter`.
+
+**Градиент фильтра (`mesh-filter`).** Единственный цветной градиент в системе. Собран только из оттенков акцента `#3a84f1`: ни одного нового цвета, все стопы — ссылки на шкалу `primitive.color.accent`. Токены `semantic.gradient.*`, переменные `--ds-gradient-filter-*` (одинаковы в светлом и ink-режиме), цвета Tailwind `gradient-filter-*`:
+
+| Токен | Оттенок | Где в градиенте |
+|---|---|---|
+| `filter-base` | accent-50 `#ebf3fe` | основа, светлая середина панели |
+| `filter-1` | accent-300 `#89b5f7` | пятно в верхнем левом углу |
+| `filter-2` | accent-500 `#3a84f1` | пятно в верхнем правом углу, самое насыщенное |
+| `filter-3` | accent-200 `#b0cef9` | пятно в нижнем левом углу |
+| `filter-4` | accent-400 `#619df4` | пятно в нижнем правом углу |
+
+Устройство: четыре радиальных пятна на светлой основе; каждое сходит на нет плавно, через три промежуточных стопа (`color-mix` 60% → 20% → прозрачный), поверх белая вуаль `glass-veil` 30% и размытие фона `panel` 18px. Текст на панели чёрный: на самом насыщенном стопе 5.75:1, на отрисованной панели не ниже 9.9:1 (замер по снимку). Эти токены только для фона панели и кнопки фильтра: как цвет интерфейса не используются.
 
 ### 2.4 Коллекции
 
@@ -122,7 +153,7 @@ component   конкретный компонент  component.button.primary.bg
 | Размытие | `glass` 12px (кнопка на фото) · `panel` 18px (фильтр) |
 | Глубина | плоско; тень `sheet` только у баннера cookie |
 | Пропорции | `portrait` 4:5 · `pack` 3:4 · `work` 2:3 · `square` 1:1 · `landscape` 3:2 · `wide` 16:9 · `panorama` 21:9 |
-| Движение | `micro` 120 · `short` 200 · `base` 320 · `long` 560 · `scene` 900 · `intro` 2500 · `autoplay` 5200 · `drift` 7000 мс; кривые `standard`, `editorial-out`, `in-out`, `exit`; шаг каскада 60 мс |
+| Движение | `micro` 120 · `short` 200 · `base` 320 · `long` 560 · `handoff` 700 · `scene` 900 · `glow` 1900 · `intro` 2500 · `autoplay` 5200 · `drift` 7000 мс; каскады: `stagger-step` 60, `stagger-step-overlay` 40, `intro-delay` 100, `overlay-delay` 120 мс; кривые `standard`, `editorial-out`, `in-out`, `exit` |
 | Точки | `sm` 640 · `md` 768 · `lg` 1024 · `xl` 1280 · `2xl` 1536 |
 | Слои | filter 45 · menu 55 · header 60 · cookie 65 · toast 70 · preloader 100 · skip 110 |
 
@@ -168,11 +199,17 @@ component   конкретный компонент  component.button.primary.bg
 
 `html` задаёт `font-synthesis: none`: у Medeo Serif один вес, поддельный жирный и курсив не рисуются.
 
-**Проверка перед коммитом и в CI:**
+В начале `global.css` стоит блок `@source inline(...)` — словарь утилит системы. Tailwind находит классы по готовым строкам в исходниках; имя, собранное из частей (`btn-${variant}`), он не видит. Каждую новую утилиту из раздела 9 добавляйте в этот блок.
+
+**Проверка перед коммитом и в CI.** Основной способ — `node tools/ds-lint.mjs`: работает в любой системе, проверяет то же, что три команды ниже, плюс имена утилит из частей и совпадение длительностей и цветов в `tokens.json` и `global.css`; код выхода 1 при нарушениях. Строки, которые целиком являются комментарием, не проверяются. Три команды ниже — то же самое для bash (macOS, Linux, Git Bash) без Node; любая найденная строка — ошибка:
 
 ```bash
-# hex, px и произвольные значения запрещены в компонентах, страницах и макетах
+# 1. hex, произвольные значения Tailwind, px и # в style="…"
 ! grep -rEn '#[0-9a-fA-F]{3,8}\b|\[[0-9.]+(px|rem|em)\]|style="[^"]*(px|#)' src/components src/pages src/layouts
+# 2. px (кроме 0px и атрибута sizes)
+! grep -rEn '([^0-9.a-zA-Z_-]|^)([1-9][0-9]*|[0-9]*\.[0-9]+)px\b' src/components src/pages src/layouts | grep -v 'sizes='
+# 3. длительности числом (ms, s) в разметке и стилях компонентов
+! grep -rEn '([^0-9.a-zA-Z_-]|^)([1-9][0-9]*|[0-9]*\.[0-9]+)(ms|s)\b' --include=*.astro src/components src/pages src/layouts
 ```
 
 ---
@@ -195,22 +232,17 @@ component   конкретный компонент  component.button.primary.bg
 | `--ds-rule-hairline` / `strong` / `control` | neutral-100 / black / neutral-400 | neutral-800 / white / neutral-500 |
 | `--ds-focus-ring` | accent-500 | accent-500 |
 | `--ds-fg-error` | red-600 | red-300 |
-| `--ds-scrim-*`, `--ds-glass-*` | одинаковы в обоих режимах | |
+| `--ds-scrim-*`, `--ds-glass-*`, `--ds-gradient-filter-*` | одинаковы в обоих режимах | |
 
 Ink-секция сама задаёт `background-color`, `color` и `color-scheme: dark`.
 
-Чтение токенов из GSAP — одной функцией:
+Чтение длительностей в скриптах — только функцией `tokenMs()` из `src/scripts/motion.ts`. Браузер нормализует значения: `5200ms` приходит как `5.2s`, а `320ms` остаётся `320ms`; `tokenMs()` разбирает обе записи и возвращает миллисекунды. Для GSAP, которому нужны секунды, делите на 1000:
 
 ```ts
-// src/scripts/tokens.ts
-const css = () => getComputedStyle(document.documentElement);
-export const token = (name: string) => css().getPropertyValue(name).trim();
-// Браузер нормализует длительности: 5200ms приходит как "5.2s", 320ms остаётся "320ms". Возвращает секунды (для GSAP)
-export const ms = (name: string): number => {
-  const m = token(name).match(/^(-?[\d.]+)(ms|s)$/);
-  return !m ? NaN : m[2] === "s" ? parseFloat(m[1]) : parseFloat(m[1]) / 1000;
-};
+import { tokenMs } from "./motion";
+const dur = tokenMs("--duration-long", 560) / 1000; // 0.56 с для GSAP
 
+// Кривые для GSAP CustomEase повторяют --ease-* из global.css
 export const EASE = {
   standard: "M0,0 C0.2,0 0,1 1,1",
   editorialOut: "M0,0 C0.16,1 0.3,1 1,1",
@@ -246,13 +278,15 @@ Medeo Serif проверен: в файле есть вся кириллица (
 
 ### 5.3 Подключение шрифтов
 
+Оба шрифта лежат в `src/assets/fonts/` и подключаются Astro Fonts API через локальный провайдер. Внешних запросов при сборке нет: если сервис шрифтов недоступен, Fontsource молча подставляет Arial, поэтому от него отказались.
+
 ```js
-// astro.config.mjs
+// astro.config.mjs — блок fonts (готовый пример: astro.fonts.example.mjs)
 import { defineConfig, fontProviders } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  site: "https://<домен>",
+  site: "https://example.com", // замените на адрес сайта; заглушка вида https://<домен> ломает сборку
   vite: { plugins: [tailwindcss()] },
   fonts: [
     {
@@ -265,28 +299,37 @@ export default defineConfig({
       },
     },
     {
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
       name: "Golos Text",
       cssVariable: "--ff-text",
-      weights: ["400 500"],
-      styles: ["normal"],
-      subsets: ["cyrillic", "latin"],
       fallbacks: ["Arial", "system-ui", "sans-serif"],
+      options: {
+        variants: [
+          { src: ["./src/assets/fonts/GolosText-Regular.woff2"], weight: 400, style: "normal", display: "swap" },
+          { src: ["./src/assets/fonts/GolosText-Medium.woff2"], weight: 500, style: "normal", display: "swap" },
+        ],
+      },
     },
   ],
 });
 ```
 
 ```astro
----
-// src/components/seo/Head.astro
-import { Font } from "astro:assets";
----
+<!-- src/layouts/BaseLayout.astro, в <head> -->
 <Font cssVariable="--ff-display" preload />
-<Font cssVariable="--ff-text" preload={[{ subset: "cyrillic" }]} />
+<Font cssVariable="--ff-text" preload={[{ weight: "400" }]} />
 ```
 
-Вес файлов: Medeo Serif 54 КБ (кириллица и латиница в одном файле); Golos Text, вариативный: кириллица 22 КБ, латиница 38 КБ. Предзагрузка: Medeo Serif целиком, Golos Text только кириллица (≈ 76 КБ). Если Astro не примет диапазон `"400 500"`, замените на `["100 900"]`: файл вариативный и тот же. У Golos Text нет веса 300 в Google Fonts, поэтому в системе его нет.
+Вес файлов: Medeo Serif 54 КБ; Golos Text Regular 15 КБ, Medium 15 КБ. Файлы Golos собраны из полных начертаний Google Fonts (OFL 1.1) и содержат кириллицу, латиницу, знаки препинания, «», —, №, ₽ и €. Предзагружаются Medeo Serif и Golos Regular (≈ 69 КБ); Medium грузится, когда нужен. Веса 300 в системе нет.
+
+Чтобы добавить знаки в файл Golos (например, украинские буквы), пересоберите его из полного TTF:
+
+```bash
+pip install fonttools brotli
+pyftsubset GolosText-Regular.ttf --flavor=woff2 --layout-features='kern,liga,calt,lnum,tnum,pnum,case,ccmp,locl,mark,mkmk' \
+  --unicodes='U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+0400-045F,U+0490-0491,U+2000-206F,U+20AC,U+20BD,U+2116,U+2122,U+2190-2193,U+2212' \
+  --output-file=src/assets/fonts/GolosText-Regular.woff2
+```
 
 ### 5.4 Шкала
 
@@ -327,21 +370,28 @@ import { Font } from "astro:assets";
 
 ## 6. Библиотека компонентов
 
-Все компоненты — нативные `.astro`, без React. Пропсы — интерфейс TypeScript `Props`. Внутри только утилиты и `var(--…)`. Тексты на русском.
+Все компоненты — нативные `.astro`, без React. Пропсы — интерфейс TypeScript `Props`. Значения — по таблице «Что можно и чего нельзя» в начале документа. Тексты на русском.
+
+Уже есть в пакете (`src/components/`):
 
 ```
-src/components/
-  layout/   SiteHeader, Overlay, SiteFooter, Section, Container, Preloader
-  ui/       Button, TextLink, Badge, Chip, Tabs, Alert, Field, Checkbox, Radio, Accordion, Icon, Breadcrumbs
-  blocks/   HeroSlider, WorkCard, WorkGrid, FilterPanel, SearchPanel, Statement, ServiceList, ServiceDetail,
-            MethodStages, About, Cta, ContactForm, CookieBanner
-  case/     CaseHero, CaseSection, Figure, NextCase
-  seo/      Head, JsonLd
+layout/   SiteHeader, MenuOverlay, SearchOverlay, SiteFooter, Preloader
+ui/       Button, Badge, Chip, Alert, Field, Icon, Media
+blocks/   HeroSlider, WorkCard, WorkGrid, FilterPanel
+case/     CaseHero, CaseSection, Figure, NextCase, Disclosure, Credits, Testimonial
+```
+
+Описаны в этом разделе, но ещё не сделаны (создавать по описанию, имена файлов — эти):
+
+```
+ui/       Tabs (сейчас вкладки — утилита tab в SearchOverlay), Checkbox, Radio, Accordion, Breadcrumbs
+blocks/   Statement, ServiceList, ServiceDetail, MethodStages, About, Cta, ContactForm, CookieBanner
+seo/      Head, JsonLd
 ```
 
 Источник значений для групп 6.2–6.9 — артефакт «Маргарита Барило — айдентика и упаковка»; их размеры даны точно. Группы 6.10–6.13 перенесены из v2.0, переоформлены под новые шрифты и радиусы.
 
-Не включены по решению: Select, Switch, Tooltip, Modal, Pagination, Testimonial, Gallery, Product Card, Destructive-кнопка. Их нет ни в артефакте, ни в референсе; добавляются отдельным запросом.
+Не включены по решению: Select, Switch, Tooltip, Modal, Pagination, Gallery, Product Card, Destructive-кнопка. Их нет ни в артефакте, ни в референсе; добавляются отдельным запросом. `Testimonial` и `Credits` есть (взяты со страницы кейса референса); отзыв показывается только настоящий, с разрешения клиента.
 
 ### 6.1 `Button`
 
@@ -389,8 +439,9 @@ interface Props {
 
 Фиксированная шапка, три колонки: поиск слева, знак по центру, меню справа. Высота `h-header` (56→72px).
 
-- **Над фото** (главная, герой кейса): прозрачная, иконки белые, знак скрыт (`opacity: 0`).
-- **На белом** (список работ, меню, поиск, кейс после прокрутки 75% высоты экрана): фон `surface-page`, текст `fg-primary`, знак виден. Смена цвета и фона 320 мс.
+- Режим задаёт `<body data-header-mode="photo|case|solid">` (проп `header` у `BaseLayout`). Шапка закреплена `transition:persist`, режим перечитывается на каждой странице (`scripts/header.ts`).
+- **Над героем** (`photo` — главная, `case` — кейс): прозрачная, иконки белые, знак скрыт (`opacity: 0`). Герой отмечен атрибутом `data-header-sentinel`.
+- **На белом**: всегда в режиме `solid` (список работ, текстовые страницы), при открытом меню или поиске и в режимах `photo` и `case`, когда герой виден меньше чем на 25%. Фон `surface-page`, текст `fg-primary`, знак виден. Смена цвета и фона 320 мс. Если на странице нет героя, шапка белая.
 - Знак: «Маргарита Барило» в две строки, `type-wordmark`, по центру, ссылка на главную.
 - Иконки в зоне 44×44. Поиск: круг с хвостом; меню: две линии 20px, зазор 6px; в открытом оверлее обе иконки превращаются в крестик. `aria-label`: «Поиск», «Закрыть поиск», «Меню», «Закрыть меню»; `aria-expanded` у меню.
 - Отступы по краям `px-margin`; на оверлее шапка остаётся поверх (слой 60 над меню 55).
@@ -400,63 +451,68 @@ interface Props {
 Показывается один раз при загрузке главной, 2.5 с (`duration.intro`).
 
 - Фон `surface-page`, слой 100. По центру знак «Маргарита Барило» (`type-display-hero`, прописные, две строки) и подпись «Айдентика и упаковка» (`type-body-m`), отступ между ними 24px.
-- Снизу поднимается серый градиент высотой 38% (`preloader-glow`, 1.9 с, `in-out`). Знак выезжает за 0.9 с, подпись с задержкой 0.6 с.
-- Выход: заставка поднимается на 32px и растворяется за 0.7 с, затем удаляется из DOM; элементы героя появляются каскадом (`data-intro`, шаг 60 мс).
+- Снизу поднимается серый градиент высотой 38% (`preloader-glow`, `--duration-glow` 1.9 с, `in-out`). Знак выезжает за `--duration-scene` (0.9 с) с задержкой 0.2 с, подпись — с задержкой 0.6 с.
+- Выход: заставка поднимается на 2rem и растворяется за `--duration-handoff` (0.7 с), затем удаляется из DOM; элементы героя появляются каскадом (`data-intro`, шаг `--stagger-step` 60 мс).
 - При `prefers-reduced-motion: reduce` заставки нет.
+- Страховка: если модуль скриптов не загрузился, инлайн-скрипт в `BaseLayout` через 4,5 с снимает заставку и ставит `data-ready` — страница не остаётся закрытой.
 - Закрытая заставка не должна ловить фокус: `aria-hidden="true"`.
 
 ### 6.4 `HeroSlider` (первый экран главной)
 
 ```ts
 interface Props {
-  directions: { slug: string; title: string; action: string; slides: { src: ImageMetadata; alt: string }[] }[]; // 3 направления × 6 слайдов
+  directions: Direction[];                                          // из getDirections(): slug, title, action
+  slides?: Record<DirectionSlug, { image?: ImageMetadata; alt: string }[]>; // по 6 кадров на направление; без image — серая заглушка
 }
 ```
 
-- Герой на всю высоту окна (`100dvh`, не ниже 32rem), фон чёрный, текст белый.
+- Герой на всю высоту окна (`100dvh`, не ниже 32rem), фон чёрный, текст белый. `touch-action: pan-y`: вертикальную прокрутку ведёт браузер, горизонтальный свайп получает скрипт (без этого браузер отменяет жест, и свайп на телефоне не работает).
+- Герой отмечен `data-header-sentinel`: шапка белеет, когда он прокручен.
 - **Слайды:** `slide` с атрибутом `data-on`, наложены друг на друга; смена — перекрёстное затухание 900 мс (`in-out`) и медленный наезд фона 1.07 → 1 за 7 с.
 - **Затемнение:** `scrim-hero` поверх слайдов (§2.3).
 - **Название направления:** по центру, на 44% высоты, `type-display-xl`, центрирование. Смена направления: затухание вверх 320 мс, смена текста, появление.
-- **Кнопка:** `btn btn-md btn-photo`, по центру, над лентой превью на 36px. Текст «Смотреть упаковку» / «Смотреть айдентику» / «Смотреть витрину». Ведёт в список работ, отфильтрованный по направлению.
-- **Лента превью:** `grid-thumbs`, 6 ячеек встык у нижнего края, `h-strip`. Неактивные затемнены `scrim-text`. На активной белая линия 2px по верхнему краю заполняется за 5.2 с (`duration.autoplay`).
+- **Кнопка:** `btn btn-photo` (размер md — по умолчанию), по центру, над лентой превью на 36px. Текст «Смотреть упаковку» / «Смотреть айдентику» / «Смотреть витрину». Ведёт в список работ, отфильтрованный по направлению.
+- **Лента превью:** `grid-thumbs`, 6 ячеек встык у нижнего края, `h-strip`. Неактивные затемнены `scrim-text`. Изображение в превью декоративное (`alt=""`, `aria-hidden`): имя даёт кнопка — «Проект 2 из 6». На активной белая линия 2px по верхнему краю заполняется за 5.2 с (`duration.autoplay`).
 - **Смена слайдов:** автоматически каждые 5.2 с: сначала 6 слайдов направления, затем следующее направление. Нажатие на превью переходит к нему; горизонтальный свайп более 60px или стрелки клавиатуры переключают направление.
-- **Доступность карусели (WCAG 2.2.2):** кнопка паузы `CarouselControl` — 44×44, `glass-dark`, справа над лентой превью, `aria-label` «Остановить смену слайдов» / «Запустить смену слайдов». Автосмена останавливается после любого ручного действия (кнопка «Запустить смену слайдов» возобновляет её), при `prefers-reduced-motion: reduce`, в фоновой вкладке и при открытом оверлее. `h1` страницы скрыт визуально (`sr-only`), название направления — `h2`.
+- **Доступность карусели (WCAG 2.2.2):** кнопка паузы `[data-hero-pause]` внутри `HeroSlider` — 44×44, `glass-dark`, справа над лентой превью, `aria-label` «Остановить смену слайдов» / «Запустить смену слайдов». Автосмена останавливается после любого ручного действия (кнопка «Запустить смену слайдов» возобновляет её), при `prefers-reduced-motion: reduce`, в фоновой вкладке и при открытом оверлее. `h1` страницы скрыт визуально (`sr-only`), название направления — `h2`. Экранный диктор видит только активный слайд: у остальных `aria-hidden="true"`.
 
-### 6.5 `Overlay`: меню и поиск
+### 6.5 `MenuOverlay` и `SearchOverlay`: меню и поиск
 
-Полноэкранный белый оверлей (`overlay`), слой 55, открывается атрибутом `data-open`; закрытый — `inert`. Открытие 320 мс: прозрачность и сдвиг вниз на 20px. Пункты каскадом `rise-in` с шагом 40 мс. Закрытие по Esc, повторному нажатию на иконку, переходу по ссылке.
+Полноэкранный белый оверлей (`overlay`), слой 55, открывается атрибутом `data-open`; закрытый — `inert`. Открытие 320 мс: прозрачность и сдвиг вниз на 20px. Пункты меню каскадом `rise-in` с шагом `--stagger-step-overlay` (40 мс) после задержки `--overlay-delay` (120 мс). Закрытие по Esc, повторному нажатию на иконку, переходу по ссылке.
 
 **Меню:**
 
 1. Ряд ссылок `type-navigation`: «Услуги», «Метод», «Обо мне», «Контакты». Зазор 28px, внизу линия 1px `fg-primary`.
 2. Список направлений `type-heading-1`, интерлиньяж 1.6: «Упаковка», «Айдентика», «Цифровая витрина». При наведении синее подчёркивание. Ссылка ведёт в список работ с фильтром.
 3. «Все работы», отступ 32px сверху, `type-heading-1`.
-4. Внизу контакты «Телеграм», «Почта», `fg-muted`, `type-body-m`.
-5. Единственная `primary`-кнопка «Обсудить задачу» — только на страницах, где нет другой (например, кейс).
+4. Внизу контакты «Телеграм», «Почта» (адреса — `src/data/contacts.ts`), `fg-muted`, `type-body-m`.
+5. Кнопки «Обсудить задачу» в меню пока нет. Если её добавят, это `primary` только на страницах, где нет другой `primary` (например, кейс).
 
 **Поиск:**
 
 1. Поле `type-heading-1`, линия 1px `fg-primary`, при фокусе 2px синяя; подсказка «Что вы ищете?» цветом `fg-muted`, подпись для экранных дикторов через `aria-label`.
-2. Вкладки `Tabs`: «Последние» и «Работы», `type-navigation`.
+2. Вкладки (утилита `tab`): «Последние» и «Работы», `type-navigation`.
 3. Горизонтальная лента карточек `rail`: карточка шириной `min(9.5rem, 40vw)`, `aspect-pack`, под ней название `type-body-m`, `fg-secondary`. Лента фильтруется по тексту.
 4. Ссылка «Смотреть все работы» справа, `link-editorial`; линия 1px; подпись «Направления» и плашки `Chip`.
 
 ### 6.6 `WorkGrid` и `WorkCard`
 
 ```ts
-interface Props { slug: string; title: string; description: string; direction: string; cover: { src: ImageMetadata; alt: string; focus?: string } }
+// WorkCard. WorkGrid принимает works: Work[] (src/data/types.ts) и передаёт поля явно
+interface Props { slug: string; title: string; description: string; direction: DirectionSlug; image?: ImageMetadata; tone?: number; kind?: "realized" | "concept"; focus?: string }
 ```
 
 - `grid-work`: 2 колонки; от `lg` — 3. Поля по сторонам `clamp(1.5rem, 8vw, 6rem)`, промежутки 52 × 40px (на `lg` 80 × 64px). Контейнер не шире `container-wide`.
-- Обложка `aspect-work` 2:3, `frame-image`, без скруглений.
+- Обложка `aspect-work` 2:3 через компонент `Media` (подложка `surface-sunken`, `object-fit: cover`), без скруглений.
 - Под обложкой по центру: название `type-body-m` + `uppercase` + `tracking-caps`; ниже, через 10px, описание `type-body-m`, `text-wrap: balance`.
 - Карточка — одна ссылка. Наведение: синее подчёркивание названия, обложка не меняется.
-- Переход в кейс: обложка перетекает в главное изображение (`view-transition-name: cover`, 700 мс, `editorial-out`).
+- Переход в кейс: обложка перетекает в главное изображение (`transition:name={`cover-${slug}`}` — то же имя у `CaseHero`; `--duration-handoff` 700 мс, `editorial-out`).
 
 ### 6.7 `FilterPanel`
 
 - Кнопка: в центре внизу окна, 44px высотой, радиус 6px, фон `mesh-filter`, текст «Фильтр» + шеврон, слой 45; на странице списка работ.
-- Панель: раскрывается из кнопки (прозрачность и масштаб 0.92 → 1 за 320 мс), ширина `min(20.5rem, 82vw)`, высота не более 72dvh, радиус 6px, фон `mesh-filter`.
+- Панель: раскрывается из кнопки (прозрачность и масштаб 0.92 → 1 за 320 мс), ширина `min(20.5rem, 82vw)`, высота не более 72dvh, радиус 6px, фон `mesh-filter` (мягкий градиент оттенков акцента, §2.3).
+- Прокручивается только список `.filter__scroll`: пункты плавно гаснут у верхнего и нижнего края (маска 1.5rem), полоса прокрутки тонкая. Кнопка «Фильтр» со стрелкой вверх стоит под списком и не прокручивается.
 - Содержимое по центру: подпись «Направления» (`type-body-m`, `fg-primary`), пункты «Все» / «Упаковка» / «Айдентика» / «Цифровая витрина» (`type-navigation`, каждый 44px высотой, выбранный подчёркнут), подпись «Услуги» и пункты. Внизу «Фильтр» со стрелкой вверх закрывает панель.
 - Подписи панели чёрные: `#4d4d4d` на тёмной части градиента даёт 3.57:1 и не проходит.
 - Выбор фильтра обновляет список с перекрёстным затуханием.
@@ -471,10 +527,11 @@ interface Props { slug: string; title: string; description: string; direction: s
 
 Страница кейса собирается из данных без правки компонентов. Порядок разделов фиксирован схемой (§6.14): Контекст, Задача, Категория, Принцип, Дизайн, Полка и цифровая витрина, Результат.
 
-- **CaseHero:** `100dvh`, фото на весь экран (`view-transition-name: cover`), `scrim-hero`, по центру название `type-display-hero` (не шире 16 знаков в строке) и строка «Направление · год» `type-body-m` в прописных `tracking-caps` + `Badge` при необходимости. Шапка прозрачная до прокрутки.
-- **Факты:** четыре колонки (две на мобильном): Клиент · Направление · Год · Что сделано; подпись `type-caption` `fg-muted`, значение `type-body-m`.
+- **CaseHero:** `100dvh`, фото на весь экран (`transition:name={`cover-${slug}`}`), `scrim-hero`, `data-header-sentinel`, по центру название `type-display-hero` (не шире 16 знаков в строке) и строка «Направление · год» `type-body-m` в прописных `tracking-caps` + `Badge` при необходимости. Шапка прозрачная до прокрутки.
+- **Факты** (`Credits`): пары «роль — значение»: Клиент · Направление · Год · Что сделано; подпись `type-caption` `fg-muted`, значение `type-body-m`.
+- **«Читать дальше»** (`Disclosure`): длинный текст свёрнут, раскрывается кнопкой.
 - **CaseSection:** сверху линия 1px; на `lg` две колонки 1fr / 2fr: слева `type-heading-1`, справа текст `type-body-l`, `fg-secondary`, не шире `max-w-measure`. Изображения занимают обе колонки; 2 в ряд от `md`.
-- **Figure:** `ratio`, `fit` (`cover` → `frame-image`, `contain` → `frame-contain`), подпись `type-caption`, `Badge` для концепта и визуализации. Первое изображение кейса — `priority`.
+- **Figure:** `ratio`, `fit` (`cover` → `frame-image`, `contain` → `frame-contain`), подпись `type-caption`, `Badge` для концепта и визуализации. Первое изображение кейса — проп `eager` (загрузка сразу, высокий приоритет).
 - **Результат:** без подтверждённых данных — «Проект в работе: результат появится после запуска». `metrics` без `source` не принимается.
 - **NextCase:** ink-секция, по центру подпись «Следующий кейс» (`type-overline`, `fg-muted`), название `type-display-l`, кнопка `primary` «Получить оценку проекта» (в ink-секции цвета меняются местами сами).
 - Разметка: `<article>`, Schema.org `CreativeWork` + `BreadcrumbList`.
@@ -530,20 +587,21 @@ interface Props { kind?: "neutral" | "error"; title?: string; role?: "status" | 
 
 ### 6.14 Данные: схема коллекций
 
-Без изменений относительно v2.0. Значения `discipline` совпадают с направлениями в меню и герое.
+Направление кейса — поле `direction` со слагом из `src/data/directions.ts` (`upakovka`, `identika`, `vitrina`). Тот же слаг стоит в адресе фильтра `/work/?direction=<slug>`, в `data-direction` карточки и в меню. Русское название берётся из `directions.ts`, в данных кейса его не пишут.
 
 ```ts
 // src/content.config.ts
 import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { directionSlugs } from "./data/directions";
 
 const figure = (image: () => z.ZodTypeAny) =>
   z.object({
     src: image(),
     alt: z.string().min(10),
     caption: z.string().optional(),
-    ratio: z.enum(["portrait", "pack", "square", "landscape", "wide", "panorama"]).default("landscape"),
+    ratio: z.enum(["portrait", "pack", "work", "square", "landscape", "wide", "panorama"]).default("landscape"),
     fit: z.enum(["cover", "contain"]).default("cover"),
     label: z.enum(["concept", "visualization"]).optional(),
   });
@@ -559,7 +617,7 @@ const cases = defineCollection({
     return z.object({
       title: z.string(),
       client: z.string(),
-      discipline: z.enum(["упаковка", "айдентика", "цифровая витрина"]), // список уточняется
+      direction: z.enum(directionSlugs), // список направлений — только в src/data/directions.ts
       category: z.string(),
       channels: z.array(z.enum(["маркетплейсы", "розница", "прямые продажи"])),
       year: z.number().int(),
@@ -650,9 +708,9 @@ export const getPublishedCases = async () =>
 
 | Слой | Что делает |
 |---|---|
-| **CSS** | Наведение, нажатие, фокус (120–200 мс); оверлеи (320 мс); слайды героя и лента превью; каскад `data-intro` после заставки; `data-reveal` только у `Statement` и этапов метода |
-| **Небольшой скрипт** | Смена слайдов, заставка, оверлеи, фильтр. Всё в одном модуле без библиотек |
-| **View Transitions** | Переход между страницами — перекрёстное затухание 320 мс; обложка кейса перетекает в герой кейса (`view-transition-name: cover`, 700 мс); смена фильтра списка |
+| **CSS** | Наведение, нажатие, фокус (120–200 мс); оверлеи (320 мс); слайды героя и лента превью; каскад `data-intro` после заставки; появление `data-reveal` (у `Statement` и этапов метода; включает `scripts/reveal.ts`) |
+| **Небольшие скрипты** | Смена слайдов, заставка, оверлеи, шапка, фильтр, поиск, раскрытие, часы, появление при прокрутке. Модули без библиотек, одна точка входа `scripts/index.ts` |
+| **View Transitions** | Переход между страницами — перекрёстное затухание 320 мс; обложка карточки перетекает в герой кейса (`cover-<slug>`, `--duration-handoff` 700 мс); смена фильтра списка. Правила — в конце `global.css` |
 | **GSAP + ScrollTrigger** | Одна сцена: линия по этапам метода на `lg+`. Динамический импорт только на странице с `data-scene` |
 
 ### 8.2 Тайминги
@@ -661,10 +719,10 @@ export const getPublishedCases = async () =>
 |---|---|---|
 | Наведение, нажатие, фокус | 120–200 мс | `standard` |
 | Оверлеи меню и поиска, панель фильтра, смена названия на герое | 320 мс | `in-out` |
-| Появление текста и элементов героя | 560 мс, каскад 40–60 мс | `editorial-out` |
+| Появление текста и элементов героя | 560 мс; каскад 60 мс после 100 мс (первый экран, `data-reveal`), 40 мс после 120 мс (меню) | `editorial-out` |
 | Слайд героя: затухание / наезд фона | 900 мс / 7 с | `in-out` / linear |
 | Автосмена слайдов | 5.2 с | — |
-| Заставка | 2.5 с, выход 0.7 с | `in-out` |
+| Заставка: показ / выход / градиент | 2.5 с / 0.7 с / 1.9 с | `in-out` |
 | Обложка → герой кейса | 700 мс | `editorial-out` |
 
 ### 8.3 Упрощённое движение
@@ -677,13 +735,16 @@ export const getPublishedCases = async () =>
 
 ### 8.4 Скрипты и жизненный цикл
 
-Реализация лежит в `src/scripts/`: `index.ts` (точка входа), `motion.ts` (уровни движения, чтение токенов), `preloader.ts`, `overlays.ts`, `header.ts`, `hero-slider.ts`, `filter.ts`, `search.ts`, `disclosure.ts`, `clock.ts`. Паспорт каждой анимации — в `ANIMATIONS.md`.
+Реализация лежит в `src/scripts/`: `index.ts` (точка входа), `motion.ts` (уровни движения, `tokenMs()`), `preloader.ts`, `overlays.ts`, `header.ts`, `hero-slider.ts`, `filter.ts`, `search.ts`, `disclosure.ts`, `clock.ts`, `reveal.ts`. Паспорт каждой анимации — в `ANIMATIONS.md`.
 
 - Всё создаётся в `astro:page-load` и уничтожается в `astro:before-swap`; каждый `init*()` возвращает функцию очистки.
 - `ClientRouter` заменяет атрибуты `<html>`: `data-motion` и `data-skip-preloader` восстанавливаются на `astro:after-swap`.
-- Инлайн-скрипт в `<head>` (`BaseLayout.astro`) ставит `data-motion` и `data-skip-preloader` до первой отрисовки, иначе заставка и каскад мигнут.
+- Инлайн-скрипт в `<head>` (`BaseLayout.astro`) ставит `data-motion` и `data-skip-preloader` до первой отрисовки, иначе заставка и каскад мигнут. Он же страхует: если модуль скриптов не загрузился, через 4,5 с снимает заставку и ставит `data-ready`.
+- Скрытие `data-reveal` включает сам `reveal.ts` (атрибут `data-reveal-on` на `<html>`): без скрипта текст виден.
 - Длительности из токенов читаются только через `tokenMs()`: браузер возвращает `5200ms` как `5.2s`.
-- `data-intro` и `data-reveal` не ставятся на изображения, `h1` героя и LCP-элемент.
+- `data-intro` — только для первого экрана: текст, кнопки и лента превью, в том числе `h1` героя кейса. Появление короткое: прозрачность и сдвиг 0.6em за 560 мс, задержка не больше 340 мс после `data-ready`. Главное фото героя и фото кейса (LCP) не анимируются ни `data-intro`, ни `data-reveal`.
+- `data-reveal` — только ниже первого экрана.
+- `data-intro` — на внутренней обёртке, а не на элементе, который позиционируется через `transform` или меняется переходами: заполнение анимации `backwards`, после появления элемент возвращается к своим стилям.
 - GSAP с плагинами бесплатен для коммерческого использования; импортируется динамически только на странице с `data-scene` (сцена этапов метода, в этот пакет не входит).
 
 ---
@@ -708,10 +769,10 @@ export const getPublishedCases = async () =>
 
 | Метрика | Цель | Чем обеспечено |
 |---|---|---|
-| LCP | ≤ 2.5 с | Первое фото героя с `priority`; AVIF/WebP с `srcset`; шрифты ≈ 76 КБ с предзагрузкой; заголовок героя не скрыт анимацией |
+| LCP | ≤ 2.5 с | Первое фото героя с `eager` и высоким приоритетом; AVIF/WebP с `srcset`; шрифты ≈ 69 КБ с предзагрузкой; главное фото героя не анимируется появлением |
 | CLS | ≤ 0.1 | У каждого изображения `aspect-*`; метрические фолбэки шрифтов от Fonts API; фиксированная шапка; баннер cookie поверх потока |
 | INP | ≤ 200 мс | Нет фреймворка на клиенте; пассивные обработчики; аналитика после согласия |
-| Performance | 90+ | Статичный HTML; один CSS-файл; JS — только модуль героя и `motion.ts` |
+| Performance | 90+ | Статичный HTML; один CSS-файл; один модуль скриптов без библиотек (`scripts/index.ts`); GSAP только на странице со сценой |
 | Accessibility | 95+ | §9.1 |
 | SEO | 95+ | Канонические адреса, `sitemap` без черновиков, `robots.txt`, OG-изображения, `noindex` на `/design`; Schema.org: `Person`, `WebSite`, `Service`, `CreativeWork`, `BreadcrumbList`, `FAQPage` |
 
@@ -725,15 +786,36 @@ export const getPublishedCases = async () =>
 
 ---
 
-## 10. Работа в Cline (VS Code)
+## 10. Работа с ИИ-агентами: Cline и Claude Code
 
-Правила для агента — `.clinerules/design-system.md`: Cline подхватывает папку сам. Порядок после копирования пакета:
+Оба агента работают в VS Code с одним репозиторием и одними правилами. Чтобы правила не задваивались и не расходились, у каждого файла одна роль:
 
-1. `npm i astro tailwindcss @tailwindcss/vite`, затем `npm i -D @axe-core/playwright @lhci/cli`.
-2. Подключить шрифты по §5.3 и `global.css` в `BaseLayout.astro`: `import "../styles/global.css"`.
-3. Если своих страниц ещё нет, скопировать `examples/pages` в `src/pages`: получится рабочая главная, список работ, кейс и `/design`. Блок `fonts` — из `astro.fonts.example.mjs`.
-4. В режиме Plan прочитать `ANIMATIONS.md`, затем в Act собирать компоненты из §6 по одному, проверяя каждый на `/design`.
-5. Перед завершением любой задачи: `npm run build`, проверка из §3 и (для движения) `python3 tests/behavior.e2e.py`.
+| Файл | Кто читает | Что в нём |
+|---|---|---|
+| `.clinerules/design-system.md` | Cline (сам), Claude Code (импорт из `CLAUDE.md`) | Все общие правила. Единственный источник |
+| `.clinerules/cline.md` | Только Cline | Режимы Plan и Act, что не трогать |
+| `CLAUDE.md` | Только Claude Code | Импорт общих правил, режим плана, хук, команды, разрешения, git |
+| `.claude/settings.json` | Только Claude Code | Разрешения (без вопроса / с вопросом / запрещено) и хук `ds-lint` после каждой правки |
+| `.claude/skills/*/SKILL.md` | Оба агента: Cline и Claude Code читают эту папку сами | Процедуры `/ds-check`, `/ds-component`, `/ds-token` |
+| `tools/ds-lint.mjs` | Оба агента запускают | Проверка правил; Claude Code — автоматически после правок, Cline — по правилу из `cline.md` |
+
+Чего не делать, чтобы не было конфликтов:
+- Не создавать `AGENTS.md`: Cline читает его вместе с `.clinerules` (правила задвоятся), а Claude Code при наличии `CLAUDE.md` его не читает (правила разойдутся).
+- Не копировать общие правила в `CLAUDE.md` или `cline.md`, не запускать в Claude Code `/init` и `claude import` — они создают копию правил из `.clinerules`.
+- Не держать копии навыков в `.cline/skills/` или `.clinerules/skills/`: одноимённые навыки из разных папок конфликтуют.
+- Не давать двум агентам одну задачу одновременно. Передача работы: `npm run build`, `node tools/ds-lint.mjs`, коммит.
+
+Порядок после копирования пакета:
+
+1. `npm i astro tailwindcss @tailwindcss/vite`, затем `npm i -D axe-core @axe-core/playwright @lhci/cli`.
+2. Блок `fonts` — из `astro.fonts.example.mjs` (оба шрифта локальные, §5.3). `global.css` подключается в `BaseLayout.astro`: `import "../styles/global.css"`.
+3. Если своих страниц ещё нет, скопировать `examples/pages` в `src/pages`: получится рабочая главная, список работ, кейс и `/design`.
+4. Заменить заглушки: контакты — `src/data/contacts.ts`; работы — тело `getWorks()` в `src/lib/site-data.ts` (образец чтения коллекции — в комментарии там же).
+5. В `.gitignore` добавить `.claude/settings.local.json` и `CLAUDE.local.md` (личные настройки не попадают в репозиторий).
+6. Claude Code: открыть проект, принять запрос о доверии к папке (без него разрешения и хук из `.claude/settings.json` не применяются), выполнить `/context` — в списке Memory files должны быть `CLAUDE.md` и `.clinerules/design-system.md`, в Skills — `ds-check`, `ds-component`, `ds-token`. Команда `/hooks` показывает хук `PostToolUse`.
+7. Cline: в панели правил включены `design-system.md` и `cline.md`, во вкладке Skills — три навыка.
+8. Работа: большую задачу начинать с плана (Plan в Cline, режим плана в Claude Code), компоненты собирать по одному через `/ds-component`, проверять на `/design`.
+9. Перед завершением любой задачи — `/ds-check` (сборка, типы, `ds-lint`, тест поведения).
 
 ---
 
@@ -750,12 +832,26 @@ export const getPublishedCases = async () =>
 | «Читать дальше», участники, отзыв | `case/Disclosure.astro`, `Credits.astro`, `Testimonial.astro` | `disclosure.ts` | A15 |
 | Подвал и часы | `layout/SiteFooter.astro` | `clock.ts` | A17 |
 | Кнопка, метка, плашка, предупреждение, поле, значок, изображение | `ui/Button`, `Badge`, `Chip`, `Alert`, `Field`, `Icon`, `Media` | — | A16 |
+| Появление текста при прокрутке | атрибут `data-reveal` на блоке | `reveal.ts` | A18 |
 | Общий макет | `layouts/BaseLayout.astro` | `index.ts` | A14 |
+
+Данные:
+
+| Файл | Что в нём |
+|---|---|
+| `src/data/directions.ts` | Направления и их слаги — единственный источник (меню, герой, фильтр, подвал, схема кейсов) |
+| `src/data/contacts.ts` | Телеграм и почта для меню и подвала. **Заглушки: заменить до публикации** |
+| `src/data/types.ts` | Типы `Direction`, `Work` |
+| `src/data/sample.ts` | Заглушки шести работ. Подключаются только через `site-data.ts` |
+| `src/lib/site-data.ts` | `getDirections()`, `getWorks()` — единая точка данных для макета (меню, поиск) и страниц. Сейчас отдаёт заглушки; переключается на коллекцию кейсов одной правкой |
+
+Ссылки на ещё не созданные страницы (ведут на будущие адреса): `/services/`, `/method/`, `/about/`, `/contacts/`, `/audit/`, `/privacy/`, `/cookies/`.
 
 Соглашения:
 
 1. **Имена утилит пишутся целиком.** Tailwind находит классы по готовым строкам; `btn-${variant}` он не увидит. Для каждой новой утилиты из раздела 9 `global.css` добавляйте её имя в блок `@source inline(...)` в начале файла.
 2. **Стили на значках через `:global()`.** Классы, переданные компоненту `Icon`, не получают областных стилей Astro.
-3. **Значения только из токенов.** В `<style>` компонентов `var(--…)`, не числа и не hex.
+3. **Значения — по таблице «Что можно и чего нельзя»** в начале документа: цвета, шрифты, отступы ритма, длительности, слои — токены; геометрия компонента — `rem`; `px` и числа с `ms` запрещены.
 4. **Заглушки.** `Media` без `image` показывает серую заглушку из нейтральных токенов: настоящие фото подставляются через `image`.
-5. **Страницы-примеры** (`examples/pages`) используют `data/sample.ts`; настоящие кейсы приходят из коллекции (§6.14).
+5. **Данные** берутся только через `src/lib/site-data.ts`. Компоненты импортируют из `src/data` только типы.
+6. **Пустой `alt`** у `Media` означает декоративное изображение: заглушка скрывается от экранного диктора. Используйте его, только когда рядом есть подписанная кнопка или ссылка.

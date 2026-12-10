@@ -1,5 +1,6 @@
 ---
-// Заставка главной. Скрипт preloader.ts через --duration-intro ставит data-out, ещё через 700 мс удаляет блок.
+// Заставка главной. Скрипт preloader.ts через --duration-intro ставит data-out, ещё через --duration-handoff удаляет блок.
+// Если модуль скриптов не загрузился, заставку снимает страховка в BaseLayout (через 4,5 с).
 // Повторно в одной сессии не показывается: <html data-skip-preloader> ставит инлайн-скрипт в <head>.
 ---
 <div class="preloader" data-preloader aria-hidden="true">
@@ -14,13 +15,13 @@
     position: fixed; inset: 0; z-index: var(--z-preloader);
     display: grid; place-items: center; text-align: center; overflow: hidden;
     background-color: var(--ds-surface-page); color: var(--ds-fg-primary);
-    transition: opacity 700ms var(--ease-in-out), transform 700ms var(--ease-in-out);
+    transition: opacity var(--duration-handoff) var(--ease-in-out), transform var(--duration-handoff) var(--ease-in-out);
   }
   .preloader[data-out] { opacity: 0; transform: translateY(-2rem); pointer-events: none; }
   .preloader__sub { margin-top: 1.5rem; }
   .preloader__glow { position: absolute; inset: auto 0 0; height: 38%; }
   :global(html[data-skip-preloader]) .preloader { display: none; }
-  :global(html[data-motion="full"]) .preloader__mark { animation: rise-in 900ms var(--ease-editorial-out) 200ms both; }
-  :global(html[data-motion="full"]) .preloader__sub { animation: rise-in 900ms var(--ease-editorial-out) 600ms both; }
-  :global(html[data-motion="full"]) .preloader__glow { animation: glow-rise 1900ms var(--ease-in-out) both; }
+  :global(html[data-motion="full"]) .preloader__mark { animation: rise-in var(--duration-scene) var(--ease-editorial-out) var(--duration-short) both; }
+  :global(html[data-motion="full"]) .preloader__sub { animation: rise-in var(--duration-scene) var(--ease-editorial-out) calc(var(--duration-short) * 3) both; }
+  :global(html[data-motion="full"]) .preloader__glow { animation: glow-rise var(--duration-glow) var(--ease-in-out) both; }
 </style>

@@ -2,7 +2,7 @@
 // Поиск: поле, вкладки, горизонтальная лента карточек, ссылка на все работы, плашки направлений.
 import Media from "../ui/Media.astro";
 import Chip from "../ui/Chip.astro";
-import type { Direction, Work } from "../../data/sample";
+import type { Direction, Work } from "../../data/types";
 interface Props { works: Work[]; directions: Direction[] }
 const { works, directions } = Astro.props;
 ---

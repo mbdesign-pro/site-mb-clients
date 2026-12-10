@@ -1,5 +1,5 @@
 /*
-  Маргарита Барило — global.css · дизайн-система v2.2
+  Маргарита Барило — global.css · дизайн-система v2.2.3
   Tailwind CSS v4. Источник правды — tokens.json; блоки «авто» собраны из него.
   Цвета: белый · чёрный · акцент #3a84f1 (палитра v2.0 без изменений).
   Шрифты: Medeo Serif Regular (заголовки), Golos Text Regular (текст и интерфейс).
@@ -72,11 +72,6 @@
   --palette-neutral-900: #141414;
   --palette-red-600: #b3261e;
   --palette-red-300: #ff8a80;
-  --palette-decor-mesh-1: #c97e7e;
-  --palette-decor-mesh-2: #7d8680;
-  --palette-decor-mesh-3: #8fa7b6;
-  --palette-decor-mesh-4: #c58f8a;
-  --palette-decor-mesh-5: #d9d6d3;
   --border-hairline: 1px;
   --border-strong: 2px;
   --border-underline: 2px;
@@ -92,7 +87,12 @@
   --duration-intro: 2500ms;
   --duration-autoplay: 5200ms;
   --duration-drift: 7000ms;
-  --stagger-step: 60ms;
+  --duration-handoff: 700ms; /* выход заставки, перетекание обложки в герой кейса */
+  --duration-glow: 1900ms;   /* градиент заставки */
+  --stagger-step: 60ms;         /* каскад первого экрана и data-reveal */
+  --stagger-step-overlay: 40ms; /* каскад пунктов меню */
+  --intro-delay: 100ms;         /* задержка каскада первого экрана после заставки */
+  --overlay-delay: 120ms;       /* задержка каскада пунктов меню после открытия */
 
   --z-filter: 45;
   --z-menu: 55;
@@ -266,6 +266,11 @@
   --color-scrim-text: var(--ds-scrim-text);
   --color-glass-dark: var(--ds-glass-dark);
   --color-glass-veil: var(--ds-glass-veil);
+  --color-gradient-filter-base: var(--ds-gradient-filter-base);
+  --color-gradient-filter-1: var(--ds-gradient-filter-1);
+  --color-gradient-filter-2: var(--ds-gradient-filter-2);
+  --color-gradient-filter-3: var(--ds-gradient-filter-3);
+  --color-gradient-filter-4: var(--ds-gradient-filter-4);
 }
 
 /* ───────────── 6. Режимы ───────────── */
@@ -298,6 +303,12 @@
   --ds-scrim-text: rgb(0 0 0 / 0.25);
   --ds-glass-dark: rgb(0 0 0 / 0.4);
   --ds-glass-veil: rgb(255 255 255 / 0.3);
+  /* градиент фильтра: оттенки акцента, в обоих режимах одинаков */
+  --ds-gradient-filter-base: var(--palette-accent-50);
+  --ds-gradient-filter-1: var(--palette-accent-300);
+  --ds-gradient-filter-2: var(--palette-accent-500);
+  --ds-gradient-filter-3: var(--palette-accent-200);
+  --ds-gradient-filter-4: var(--palette-accent-400);
 }
 
 [data-section="ink"] {
@@ -631,15 +642,17 @@
   backdrop-filter: blur(var(--blur-glass));
   border-radius: var(--radius-md);
 }
-/* Панель фильтра: единственное место с цветным градиентом */
+/* Панель и кнопка фильтра: единственное место с цветным градиентом.
+   Четыре мягких пятна оттенков акцента на светлой основе, как в референсе: края пятен
+   сходят на нет плавно (несколько промежуточных стопов), поверх белая вуаль и размытие фона */
 @utility mesh-filter {
   background:
     linear-gradient(var(--ds-glass-veil), var(--ds-glass-veil)),
-    radial-gradient(at 15% 15%, var(--palette-decor-mesh-1), transparent 55%),
-    radial-gradient(at 88% 10%, var(--palette-decor-mesh-2), transparent 50%),
-    radial-gradient(at 15% 90%, var(--palette-decor-mesh-3), transparent 55%),
-    radial-gradient(at 92% 88%, var(--palette-decor-mesh-4), transparent 50%),
-    var(--palette-decor-mesh-5);
+    radial-gradient(ellipse 85% 60% at 10% 6%, var(--ds-gradient-filter-1) 0%, color-mix(in srgb, var(--ds-gradient-filter-1) 60%, transparent) 30%, color-mix(in srgb, var(--ds-gradient-filter-1) 20%, transparent) 60%, transparent 90%),
+    radial-gradient(ellipse 80% 55% at 96% 4%, var(--ds-gradient-filter-2) 0%, color-mix(in srgb, var(--ds-gradient-filter-2) 55%, transparent) 30%, color-mix(in srgb, var(--ds-gradient-filter-2) 18%, transparent) 60%, transparent 90%),
+    radial-gradient(ellipse 90% 60% at 4% 96%, var(--ds-gradient-filter-3) 0%, color-mix(in srgb, var(--ds-gradient-filter-3) 60%, transparent) 30%, color-mix(in srgb, var(--ds-gradient-filter-3) 20%, transparent) 60%, transparent 90%),
+    radial-gradient(ellipse 85% 60% at 94% 98%, var(--ds-gradient-filter-4) 0%, color-mix(in srgb, var(--ds-gradient-filter-4) 55%, transparent) 30%, color-mix(in srgb, var(--ds-gradient-filter-4) 18%, transparent) 60%, transparent 90%),
+    var(--ds-gradient-filter-base);
   color: var(--palette-black);
   -webkit-backdrop-filter: blur(var(--blur-panel));
   backdrop-filter: blur(var(--blur-panel));
@@ -848,12 +861,13 @@
 }
 :root[data-motion="full"]:not([data-ready]) [data-intro] { opacity: 0; }
 :root[data-motion="full"][data-ready] [data-intro] {
-  animation: rise-in var(--duration-long) var(--ease-editorial-out) both;
-  animation-delay: calc(var(--intro-index, 0) * 60ms + 100ms);
+  /* backwards, а не both: после появления элемент возвращается к своим стилям (both оставил бы transform: none и opacity: 1 поверх них) */
+  animation: rise-in var(--duration-long) var(--ease-editorial-out) backwards;
+  animation-delay: calc(var(--intro-index, 0) * var(--stagger-step) + var(--intro-delay));
 }
 /* Лента превью: смена направления — превью выезжают по очереди (атрибут data-fresh ставит скрипт) */
 [data-fresh] {
-  animation: rise-in var(--duration-long) var(--ease-editorial-out) both;
+  animation: rise-in var(--duration-long) var(--ease-editorial-out) backwards;
   animation-delay: calc(var(--i, 0) * var(--stagger-step));
 }
 @keyframes thumb-progress { from { width: 0; } to { width: 100%; } }
@@ -868,7 +882,8 @@
   background-color: var(--palette-white);
   animation: thumb-progress var(--duration-autoplay) linear forwards;
 }
-:root[data-motion="full"] [data-reveal]:not([data-revealed]) {
+/* Скрытие включает scripts/reveal.ts (атрибут data-reveal-on на <html>): если скрипт не загрузился, текст остаётся видимым */
+:root[data-motion="full"][data-reveal-on] [data-reveal]:not([data-revealed]) {
   opacity: 0;
   transform: translateY(1.5rem);
 }
@@ -887,14 +902,17 @@
   & > .slide-bg { position: absolute; inset: 0; transform: scale(1.07); transition: transform var(--duration-drift) linear; }
   &[data-on] > .slide-bg { transform: none; }
 }
+/* Переходы между страницами (ClientRouter): именованные элементы (cover-<slug>: обложка → герой кейса)
+   перетекают за --duration-handoff, вся страница сменяется затуханием за --duration-base */
+::view-transition-group(*) {
+  animation-duration: var(--duration-handoff);
+  animation-timing-function: var(--ease-editorial-out);
+}
+::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--duration-base);
   animation-timing-function: var(--ease-in-out);
-}
-::view-transition-group(cover) {
-  animation-duration: 700ms;
-  animation-timing-function: var(--ease-editorial-out);
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

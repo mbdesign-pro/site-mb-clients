@@ -1,4 +1,4 @@
-import { noop } from "./motion";
+import { noop, tokenMs } from "./motion";
 
 type Name = "menu" | "search";
 
@@ -40,7 +40,7 @@ export function initOverlays(): () => void {
     if (name === "search") {
       focusTimer = window.setTimeout(
         () => overlays.get("search")?.querySelector<HTMLInputElement>("[data-search-input]")?.focus({ preventScroll: true }),
-        340, // после завершения анимации открытия (--duration-base)
+        tokenMs("--duration-base", 320) + 20, // после завершения анимации открытия
       );
     }
     if (restoreFocus && prev) toggles.find((t) => t.dataset.overlayToggle === prev)?.focus();

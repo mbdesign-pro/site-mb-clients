@@ -7,12 +7,14 @@ import Figure from "../../components/case/Figure.astro";
 import Disclosure from "../../components/case/Disclosure.astro";
 import Credits from "../../components/case/Credits.astro";
 import NextCase from "../../components/case/NextCase.astro";
-import { directions, works } from "../../data/sample";
+import { getDirections, getWorks } from "../../lib/site-data";
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const works = await getWorks();
   return works.map((w, i) => ({ params: { slug: w.slug }, props: { work: w, next: works[(i + 1) % works.length] } }));
 }
 const { work, next } = Astro.props;
+const directions = getDirections();
 const dir = directions.find((d) => d.slug === work.direction)!;
 const sections = [
   ["context", "Контекст", "Кто клиент, где продаётся продукт и что происходит в категории."],

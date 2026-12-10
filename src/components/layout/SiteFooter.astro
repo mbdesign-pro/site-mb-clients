@@ -1,7 +1,9 @@
 ---
 // Подвал на ink-секции: призыв, 4 колонки, часы города (по желанию), юридические ссылки.
+// Страницы /audit/, /services/, /method/, /about/, /privacy/, /cookies/, /contacts/ ещё не созданы: ссылки ведут на будущие адреса.
 import Button from "../ui/Button.astro";
-import type { Direction } from "../../data/sample";
+import type { Direction } from "../../data/types";
+import { contacts } from "../../data/contacts";
 interface Props { directions: Direction[]; clock?: { city: string; timeZone: string } }
 const { directions, clock } = Astro.props;
 ---
@@ -13,7 +15,7 @@ const { directions, clock } = Astro.props;
       <div><p class="type-overline">Направления</p><ul>{directions.map((d) => <li><a class="nav-link" href={`/work/?direction=${d.slug}`}>{d.title}</a></li>)}</ul></div>
       <div><p class="type-overline">Услуги</p><ul><li><a class="nav-link" href="/audit/">Аудит упаковки</a></li><li><a class="nav-link" href="/services/">Все услуги</a></li></ul></div>
       <div><p class="type-overline">Навигация</p><ul><li><a class="nav-link" href="/work/">Все работы</a></li><li><a class="nav-link" href="/method/">Метод</a></li><li><a class="nav-link" href="/about/">Обо мне</a></li></ul></div>
-      <div><p class="type-overline">Контакты</p><ul><li><a class="nav-link" href="https://t.me/">Телеграм</a></li><li><a class="nav-link" href="mailto:">Почта</a></li></ul></div>
+      <div><p class="type-overline">Контакты</p><ul><li><a class="nav-link" href={contacts.telegram}>Телеграм</a></li><li><a class="nav-link" href={contacts.email}>Почта</a></li></ul></div>
     </div>
     <div class="footer__bottom type-body-s">
       {clock && <p><span>{clock.city}</span> <time class="type-numeral" data-clock data-tz={clock.timeZone} aria-hidden="true"></time></p>}

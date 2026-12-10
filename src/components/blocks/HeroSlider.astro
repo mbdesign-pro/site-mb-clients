@@ -3,7 +3,7 @@
 // 3 направления × 6 слайдов. Первый слайд грузится сразу (LCP), остальные 17 — лениво.
 import Media from "../ui/Media.astro";
 import Icon from "../ui/Icon.astro";
-import type { Direction } from "../../data/sample";
+import type { Direction } from "../../data/types";
 
 interface Slide { image?: ImageMetadata; alt: string }
 interface Props { directions: Direction[]; slides?: Record<string, Slide[]> }
@@ -14,7 +14,7 @@ const items = directions.flatMap((d, di) =>
 );
 const config = directions.map((d) => ({ title: d.title, action: d.action, href: `/work/?direction=${d.slug}` }));
 ---
-<section class="hero" data-hero aria-roledescription="карусель" aria-label="Избранные проекты">
+<section class="hero" data-hero data-header-sentinel aria-roledescription="карусель" aria-label="Избранные проекты">
   <h1 class="sr-only">Маргарита Барило — айдентика и упаковка</h1>
   <script type="application/json" data-hero-config set:html={JSON.stringify(config)} />
 
@@ -27,10 +27,13 @@ const config = directions.map((d) => ({ title: d.title, action: d.action, href: 
   </div>
   <div class="scrim-hero" />
 
-  <div class="hero__text" data-hero-text data-intro style="--intro-index:1">
-    <h2 class="type-display-xl" data-hero-title>{directions[0].title}</h2>
+  {/* data-intro — на внутренних обёртках: элементы с позиционированием и сменой (data-swap) анимацию появления не получают */}
+  <div class="hero__text" data-hero-text>
+    <div data-intro style="--intro-index:1"><h2 class="type-display-xl" data-hero-title>{directions[0].title}</h2></div>
   </div>
-  <a class="btn btn-photo hero__action" data-hero-action data-intro style="--intro-index:3" href={config[0].href}>{directions[0].action}</a>
+  <div class="hero__action-wrap">
+    <div data-intro style="--intro-index:3"><a class="btn btn-photo" data-hero-action href={config[0].href}>{directions[0].action}</a></div>
+  </div>
 
   <button class="hero__pause glass-dark" type="button" data-hero-pause data-state="playing" aria-label="Остановить смену слайдов">
     <Icon name="pause" class="hero__pause-pause" /><Icon name="play" class="hero__pause-play" />
@@ -45,12 +48,16 @@ const config = directions.map((d) => ({ title: d.title, action: d.action, href: 
   </div>
 </section>
 <style>
-  .hero { position: relative; height: 100dvh; min-height: 32rem; overflow: hidden; background-color: var(--palette-black); color: var(--palette-white); }
+  /* touch-action: pan-y — вертикальную прокрутку ведёт браузер, горизонтальный свайп получает скрипт (иначе браузер отменяет жест: pointercancel) */
+  .hero { position: relative; height: 100dvh; min-height: 32rem; overflow: hidden; background-color: var(--palette-black); color: var(--palette-white); touch-action: pan-y; }
   .hero__slides { position: absolute; inset: 0; }
-  .hero__text { position: absolute; inset: 0 var(--spacing-margin) auto; top: 44%; transform: translateY(-50%); text-align: center; transition: opacity var(--duration-base) var(--ease-in-out), transform var(--duration-base) var(--ease-in-out); }
-  .hero__text[data-swap] { opacity: 0; transform: translateY(calc(-50% + 0.75rem)); }
-  .hero__action { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--spacing-strip) + 2.25rem); transition: opacity var(--duration-base) var(--ease-in-out), background-color var(--duration-short) var(--ease-standard), color var(--duration-short) var(--ease-standard); }
-  .hero__action[data-swap] { opacity: 0; }
+  /* Название: центр на 44% высоты героя (поле 0…88%, содержимое по центру). Без transform: его занимает смена data-swap */
+  .hero__text { position: absolute; inset: 0 var(--spacing-margin) 12%; display: grid; place-items: center; text-align: center; pointer-events: none; transition: opacity var(--duration-base) var(--ease-in-out), transform var(--duration-base) var(--ease-in-out); }
+  .hero__text[data-swap] { opacity: 0; transform: translateY(0.75rem); }
+  .hero__action-wrap { position: absolute; left: 0; right: 0; bottom: calc(var(--spacing-strip) + 2.25rem); display: flex; justify-content: center; pointer-events: none; }
+  .hero__action-wrap :global(a) { pointer-events: auto; }
+  [data-hero-action] { transition: opacity var(--duration-base) var(--ease-in-out), background-color var(--duration-short) var(--ease-standard), color var(--duration-short) var(--ease-standard); }
+  [data-hero-action][data-swap] { opacity: 0; }
   .hero__pause { position: absolute; right: var(--spacing-margin); bottom: calc(var(--spacing-strip) + 1rem); width: var(--tap-size); height: var(--tap-size); display: grid; place-items: center; }
   .hero__pause[data-state="playing"] :global(.hero__pause-play), .hero__pause[data-state="paused"] :global(.hero__pause-pause) { display: none; }
   .hero__pause:hover { background-color: var(--ds-accent-fill); color: var(--ds-fg-on-accent); }

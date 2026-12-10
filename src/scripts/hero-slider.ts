@@ -37,7 +37,12 @@ export function initHero(): () => void {
   const is = (el: HTMLElement, d: number, i?: number) => Number(el.dataset.dir) === d && (i === undefined || Number(el.dataset.idx) === i);
 
   function render(freshDir = false) {
-    slides.forEach((s) => s.toggleAttribute("data-on", is(s, dir, idx)));
+    slides.forEach((s) => {
+      const on = is(s, dir, idx);
+      s.toggleAttribute("data-on", on);
+      // экранный диктор видит только активный слайд
+      if (on) s.removeAttribute("aria-hidden"); else s.setAttribute("aria-hidden", "true");
+    });
     thumbs.forEach((t) => {
       const mine = is(t, dir);
       t.hidden = !mine;

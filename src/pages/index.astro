@@ -1,19 +1,25 @@
 ---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
 const title = "Маргарита Барило — графический дизайн";
 const description = "Персональный сайт Маргариты Барило. Сайт находится в разработке.";
 ---
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main>
-      <h1>{title}</h1>
-      <p>Сайт находится в разработке.</p>
-    </main>
-  </body>
-</html>
+
+<BaseLayout title={title} description={description} header="solid">
+  <section class="placeholder container-wide">
+    <h1 class="type-display-l">{title}</h1>
+    <p class="type-body-m">Сайт находится в разработке.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .placeholder {
+    min-height: calc(100svh - var(--spacing-header));
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--spacing-gutter);
+    padding-block: var(--spacing-section);
+    padding-inline: var(--spacing-margin);
+  }
+</style>

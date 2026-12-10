@@ -519,3 +519,16 @@ Inter Tight, Inter, Noto Serif Display, Onest; вес 500 у заголовко�
 ## Требует решения
 
 Вес 500 у кнопок и навигации принят по ответу «оставь». Если кнопки и меню нужно набирать строго Regular, поставьте `400` в `primitive.font.weight.ui` и в `--font-weight-ui` (`global.css`).
+
+
+---
+
+## Интеграция v2.2.3 в проект site-mb-clients — 2026-12-10
+
+- Импортирован полный пакет дизайн-системы v2.2.3 через GitHub Actions из `_import/barilo-site-design-system-v2.2.3.zip`.
+- Обновлены `tokens.json`, `DESIGN-SYSTEM.md`, `ANIMATIONS.md`, `src/styles/global.css`, компоненты, скрипты и правила агентов.
+- Добавлены локальные Golos Text Regular/Medium WOFF2 и лицензия OFL; конфигурация Astro Fonts API использует локальные файлы.
+- Добавлены `src/data/directions.ts`, `contacts.ts`, `types.ts`, `src/lib/site-data.ts`, `src/scripts/reveal.ts`, `tools/ds-lint.mjs`, инструкции и навыки Claude Code.
+- Сохранены конфигурация Astro 7.4.14, Tailwind CSS 4.3.5, TypeScript strict, Node.js 22.23.4, исключение `examples` из `tsconfig.json`, временная главная страница и предыдущая история проекта.
+- Одноразовый workflow импорта удалён после успешного переноса.
+- Импорт не подтверждает успешность локальных `astro check`, `astro build`, `ds-lint` или браузерных тестов; их результаты ожидаются.

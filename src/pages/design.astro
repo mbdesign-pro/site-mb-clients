@@ -1,0 +1,151 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/ui/Button.astro";
+import Badge from "../components/ui/Badge.astro";
+import Chip from "../components/ui/Chip.astro";
+import Alert from "../components/ui/Alert.astro";
+import Field from "../components/ui/Field.astro";
+import Icon from "../components/ui/Icon.astro";
+import Disclosure from "../components/case/Disclosure.astro";
+import Credits from "../components/case/Credits.astro";
+import Testimonial from "../components/case/Testimonial.astro";
+import Figure from "../components/case/Figure.astro";
+
+// Имена утилит целиком: Tailwind находит классы только по готовым строкам.
+const types = [
+  "type-display-hero",
+  "type-display-xl",
+  "type-display-l",
+  "type-statement",
+  "type-heading-1",
+  "type-heading-2",
+  "type-heading-3",
+  "type-wordmark",
+  "type-lead",
+  "type-body-l",
+  "type-body-m",
+  "type-body-s",
+  "type-caption",
+  "type-overline",
+  "type-button",
+  "type-input",
+  "type-navigation",
+  "type-numeral",
+];
+const variants = ["primary", "accent", "secondary", "ghost"] as const;
+const sizes = ["sm", "md", "lg"] as const;
+---
+
+<BaseLayout
+  title="Дизайн-система — служебный стайлгайд"
+  description="Служебная страница для внутренней проверки компонентов и визуальных токенов."
+  header="solid"
+  noindex
+>
+  <div class="container-wide ds">
+    <header class="ds__intro">
+      <p class="type-overline">Внутренняя страница · noindex</p>
+      <h1 class="type-display-l">Дизайн-система</h1>
+      <p class="type-body-m">Контрольная страница для проверки типографики, компонентов и базовых состояний интерфейса.</p>
+    </header>
+
+    <section aria-labelledby="ds-type">
+      <h2 id="ds-type" class="type-heading-1">Типографика</h2>
+      {types.map((type) => <p class={type}>{type} — Ясная визуальная система для сильных брендов · 15 000 ₽</p>)}
+    </section>
+
+    <section aria-labelledby="ds-buttons">
+      <h2 id="ds-buttons" class="type-heading-1">Кнопки</h2>
+      {variants.map((variant) => (
+        <div class="row">
+          {sizes.map((size) => <Button variant={variant} size={size}>{`${variant} ${size}`}</Button>)}
+          <Button variant={variant} disabled>{`${variant} disabled`}</Button>
+          <Button variant={variant} loading type="submit">{variant} loading</Button>
+        </div>
+      ))}
+      <div class="row" data-section="ink">
+        <Button variant="primary">primary на ink</Button>
+        <Button variant="secondary">secondary на ink</Button>
+      </div>
+    </section>
+
+    <section aria-labelledby="ds-fields">
+      <h2 id="ds-fields" class="type-heading-1">Поля</h2>
+      <div class="cols">
+        <Field id="ds-name" name="name" label="Как к вам обращаться" required placeholder="Имя" />
+        <Field id="ds-contact" name="contact" label="Почта или мессенджер" error="Укажите способ связи" />
+        <Field id="ds-note" name="note" label="Кратко о задаче" multiline hint="Что нужно разработать и к какому сроку" />
+      </div>
+      <label class="check-row"><input type="checkbox" class="check" /> Согласие на обработку данных</label>
+      <fieldset>
+        <legend class="type-caption">Тема обращения</legend>
+        <label class="check-row"><input type="radio" name="topic" class="check" checked /> Дизайн-проект</label>
+        <label class="check-row"><input type="radio" name="topic" class="check" /> Консультация</label>
+      </fieldset>
+    </section>
+
+    <section aria-labelledby="ds-alerts">
+      <h2 id="ds-alerts" class="type-heading-1">Предупреждения, метки и плашки</h2>
+      <Alert>Демонстрационное сообщение: форма готова к проверке.</Alert>
+      <Alert kind="error" title="Не удалось отправить">Демонстрационное состояние ошибки формы.</Alert>
+      <div class="row">
+        <Badge kind="concept" />
+        <Badge kind="visualization" />
+        <Badge kind="new" />
+        <Chip href="/work/">Айдентика</Chip>
+        <Chip href="/work/">Дизайн рекламы</Chip>
+      </div>
+      <div class="row">
+        {["search", "menu", "close", "chevron-down", "chevron-up", "pause", "play", "plus", "check", "error"].map((name) => <Icon name={name as never} title={name} />)}
+      </div>
+    </section>
+
+    <section aria-labelledby="ds-reveal">
+      <h2 id="ds-reveal" class="type-heading-1">Появление при прокрутке</h2>
+      <p class="type-statement" data-reveal id="reveal-sample">Сильное визуальное решение начинается с точного понимания задачи.</p>
+    </section>
+
+    <section aria-labelledby="ds-case">
+      <h2 id="ds-case" class="type-heading-1">Блоки проекта</h2>
+      <Credits items={[{ role: "Клиент", name: "Название проекта" }, { role: "Год", name: "2026" }]} />
+      <Disclosure id="ds-more"><p class="type-body-l">Демонстрационный текст раскрывающегося блока.</p></Disclosure>
+      <Testimonial author="Имя Фамилия" role="Демонстрационный пример">Здесь отображается пример оформления отзыва. Перед публикацией используется только подтверждённый отзыв с разрешением автора.</Testimonial>
+      <Figure alt="Демонстрация пропорций изображения" ratio="pack" fit="contain" label="visualization" caption="01 — Подпись к изображению" />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .ds {
+    padding-top: calc(var(--spacing-header) + 2rem);
+    padding-bottom: 6rem;
+    display: grid;
+    gap: 3rem;
+  }
+  .ds__intro,
+  .ds section {
+    display: grid;
+    gap: 1rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .cols {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--tap-size);
+  }
+  @media (width >= 48rem) {
+    .cols {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

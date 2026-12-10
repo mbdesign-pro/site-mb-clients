@@ -1,0 +1,98 @@
+name: Import design system archive
+
+on:
+  push:
+    paths:
+      - "_import/*.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-design-system
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate and unpack archive
+        id: unpack
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t archives < <(find _import -maxdepth 1 -type f -name '*.zip' -print)
+          if [ "${#archives[@]}" -ne 1 ]; then
+            echo "Expected exactly one ZIP in _import; found ${#archives[@]}."
+            exit 1
+          fi
+          archive="${archives[0]}"
+          tmp="$(mktemp -d)"
+          unzip -q "$archive" -d "$tmp"
+          for required in tokens.json DESIGN-SYSTEM.md ANIMATIONS.md src/styles/global.css src/components/blocks/FilterPanel.astro astro.fonts.example.mjs; do
+            test -f "$tmp/$required" || { echo "Missing required archive file: $required"; exit 1; }
+          done
+          echo "tmp=$tmp" >> "$GITHUB_OUTPUT"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+
+      - name: Import package while preserving project configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="${{ steps.unpack.outputs.tmp }}"
+          old_changelog="$(mktemp)"
+          cp CHANGELOG.md "$old_changelog"
+
+          rsync -a \
+            --exclude='CHANGELOG.md' \
+            --exclude='src/pages/***' \
+            --exclude='astro.config.mjs' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='tsconfig.json' \
+            --exclude='.nvmrc' \
+            --exclude='.gitignore' \
+            --exclude='PROJECT_STATE.md' \
+            --exclude='.github/***' \
+            --exclude='_import/***' \
+            "$tmp/" ./
+
+          # Astro Fonts API: use the package's local font configuration, preserving the existing Vite plugin.
+          cp "$tmp/astro.fonts.example.mjs" astro.config.mjs
+
+          # Keep the new design-system changelog and retain the project's previous integration history.
+          cat "$tmp/CHANGELOG.md" > CHANGELOG.md
+          printf '\n\n---\n\n## История интеграции проекта site-mb-clients\n\n' >> CHANGELOG.md
+          cat "$old_changelog" >> CHANGELOG.md
+          rm -f "$old_changelog"
+
+          # Ignore machine-local Claude Code settings and local instruction overrides.
+          touch .gitignore
+          grep -qxF '.claude/settings.local.json' .gitignore || echo '.claude/settings.local.json' >> .gitignore
+          grep -qxF 'CLAUDE.local.md' .gitignore || echo 'CLAUDE.local.md' >> .gitignore
+
+          # Keep the existing Astro 7 / Node / TypeScript project configuration and its examples exclusion.
+          # The archive's Claude instructions are adjusted to describe this site, not an identity-and-packaging-only portfolio.
+          sed -i 's/Сайт-портфолио: айдентика и упаковка\./Персональный сайт: графический дизайн, айдентика и дизайн наружной рекламы./' CLAUDE.md
+
+          rm -f _import/*.zip
+
+      - name: Commit imported design system
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Обновление дизайн-системы до v2.2.3"
+          git push origin main
